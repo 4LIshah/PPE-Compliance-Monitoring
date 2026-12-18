@@ -1,0 +1,103 @@
+{
+ "model": "rtdetr_l",
+ "family": "RT-DETR (transformer)",
+ "pretrained": "rtdetr-l.pt",
+ "params_M": 32.82,
+ "epochs_run": 30,
+ "train_hours": 0.8,
+ "test_mAP50": 0.8861,
+ "test_mAP50_95": 0.6167,
+ "per_class_ultralytics": {
+  "person": {
+   "P": 0.9198,
+   "R": 0.8871,
+   "AP50": 0.9352,
+   "AP50_95": 0.7241
+  },
+  "helmet": {
+   "P": 0.9343,
+   "R": 0.81,
+   "AP50": 0.8641,
+   "AP50_95": 0.5842
+  },
+  "no_helmet": {
+   "P": 0.919,
+   "R": 0.8033,
+   "AP50": 0.8612,
+   "AP50_95": 0.5498
+  },
+  "vest": {
+   "P": 0.91,
+   "R": 0.8064,
+   "AP50": 0.8757,
+   "AP50_95": 0.5977
+  },
+  "no_vest": {
+   "P": 0.9137,
+   "R": 0.8454,
+   "AP50": 0.8943,
+   "AP50_95": 0.6276
+  }
+ },
+ "per_class_at_conf_0.25": {
+  "person": {
+   "recall": 0.9454,
+   "precision": 0.6181,
+   "tp": 1369,
+   "fn": 79,
+   "fp": 846,
+   "gt": 1448
+  },
+  "helmet": {
+   "recall": 0.8664,
+   "precision": 0.7124,
+   "tp": 441,
+   "fn": 68,
+   "fp": 178,
+   "gt": 509
+  },
+  "no_helmet": {
+   "recall": 0.8638,
+   "precision": 0.7029,
+   "tp": 317,
+   "fn": 50,
+   "fp": 134,
+   "gt": 367
+  },
+  "vest": {
+   "recall": 0.8855,
+   "precision": 0.6601,
+   "tp": 433,
+   "fn": 56,
+   "fp": 223,
+   "gt": 489
+  },
+  "no_vest": {
+   "recall": 0.905,
+   "precision": 0.6542,
+   "tp": 562,
+   "fn": 59,
+   "fp": 297,
+   "gt": 621
+  }
+ },
+ "fps_fp32": {
+  "fps": 21.5,
+  "ms_per_image": 46.62,
+  "ultralytics_speed_ms": {
+   "preprocess": 0.75,
+   "inference": 44.35,
+   "postprocess": 0.38
+  }
+ },
+ "fps_fp16": {
+  "fps": 31.0,
+  "ms_per_image": 32.28,
+  "ultralytics_speed_ms": {
+   "preprocess": 0.69,
+   "inference": 29.86,
+   "postprocess": 0.44
+  }
+ },
+ "gpu": "Tesla T4"
+}

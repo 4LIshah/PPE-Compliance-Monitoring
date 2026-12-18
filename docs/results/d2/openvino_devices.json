@@ -1,0 +1,36 @@
+{
+ "devices": {
+  "CPU": "AMD Ryzen 5 7430U with Radeon Graphics         ",
+  "GPU": "gfx90c (iGPU)"
+ },
+ "results": [
+  {
+   "model": "yolo11s_v2_openvino_model",
+   "device": "CPU",
+   "frames": 50,
+   "ms_mean": 186.2,
+   "ms_p95": 286.4
+  },
+  {
+   "model": "yolo11s_v2_openvino_model",
+   "device": "GPU",
+   "frames": 50,
+   "ms_mean": 345.3,
+   "ms_p95": 365.9
+  },
+  {
+   "model": "yolo11s_v2_int8_openvino_model",
+   "device": "CPU",
+   "frames": 50,
+   "ms_mean": 147.0,
+   "ms_p95": 190.8
+  },
+  {
+   "model": "yolo11s_v2_int8_openvino_model",
+   "device": "GPU",
+   "frames": 50,
+   "ms_mean": 344.7,
+   "ms_p95": 363.3
+  }
+ ]
+}

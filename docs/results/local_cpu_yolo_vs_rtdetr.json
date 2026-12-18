@@ -1,0 +1,28 @@
+{
+ "machine": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "video": "samples\\pexels_12098511_workers_on_construction.mp4",
+ "resolution": [
+  1280,
+  720
+ ],
+ "device": "cpu",
+ "results": [
+  {
+   "weights": "yolo11s_best.pt",
+   "imgsz": 640,
+   "frames": 60,
+   "ms_mean": 110.0,
+   "ms_p95": 116.5,
+   "fps": 9.1
+  },
+  {
+   "weights": "rtdetr_l_best.pt",
+   "imgsz": 640,
+   "frames": 60,
+   "ms_mean": 760.9,
+   "ms_p95": 809.4,
+   "fps": 1.3
+  }
+ ]
+}

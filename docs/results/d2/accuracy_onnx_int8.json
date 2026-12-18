@@ -1,0 +1,29 @@
+{
+ "variant": "onnx_int8",
+ "weights": "yolo11s_v2_int8.onnx",
+ "imgsz": 640,
+ "test_images": 196,
+ "mAP50": 0.5857,
+ "mAP50_95": 0.331,
+ "recall_maxF1": {
+  "person": 0.6059,
+  "helmet": 0.4286,
+  "no_helmet": 0.5636,
+  "vest": 0.598,
+  "no_vest": 0.5181
+ },
+ "recall_at_P085": {
+  "person": 0.5706,
+  "helmet": 0.4497,
+  "no_helmet": 0.4364,
+  "vest": 0.5784,
+  "no_vest": 0.5408
+ },
+ "gt_boxes": {
+  "person": 340,
+  "helmet": 189,
+  "no_helmet": 110,
+  "vest": 102,
+  "no_vest": 196
+ }
+}

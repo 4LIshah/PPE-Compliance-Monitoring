@@ -1,0 +1,21 @@
+{
+ "weights": "yolo11s_v2_int8.onnx",
+ "imgsz": 640,
+ "file_mb": 12.5,
+ "frames": 150,
+ "ms_mean": 185.3,
+ "ms_p50": 183.9,
+ "ms_p95": 200.8,
+ "fps": 5.4,
+ "peak_mem_mb": 1591.0,
+ "peak_mem_minus_frames_mb": 595.7,
+ "start_mem_mb": 48.2,
+ "cpu_percent_of_all_cores": 57.3,
+ "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+ "logical_cores": 12,
+ "video": "samples/pexels_5434220_workers_walking.mp4",
+ "resolution": [
+  1920,
+  1080
+ ]
+}

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hard Hat Heroes: Real-Time PPE Compliance Monitoring</title>
+<link rel="icon" href="assets/img/hat.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="hattie" viewBox="0 0 120 120">
+      <circle cx="60" cy="72" r="38" fill="#ffd9a8" stroke="#24324a" stroke-width="4"/>
+      <circle cx="46" cy="74" r="5" fill="#24324a"/><circle cx="74" cy="74" r="5" fill="#24324a"/>
+      <circle cx="48" cy="72" r="1.6" fill="#fff"/><circle cx="76" cy="72" r="1.6" fill="#fff"/>
+      <path d="M48 90 Q60 99 72 90" stroke="#24324a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="38" cy="86" r="5" fill="#ff9e9e" opacity=".6"/><circle cx="82" cy="86" r="5" fill="#ff9e9e" opacity=".6"/>
+      <path d="M18 56 C18 24 38 10 60 10 C82 10 102 24 102 56 Z" fill="#ffc93c" stroke="#24324a" stroke-width="4"/>
+      <path d="M54 11 h12 v45 h-12z" fill="#ffb000" stroke="#24324a" stroke-width="3"/>
+      <rect x="8" y="52" width="104" height="12" rx="6" fill="#ffc93c" stroke="#24324a" stroke-width="4"/>
+      <g class="shades" style="opacity:var(--shades,0);transition:opacity .3s"><rect x="32" y="66" width="24" height="14" rx="4" fill="#24324a"/><rect x="64" y="66" width="24" height="14" rx="4" fill="#24324a"/><rect x="54" y="70" width="12" height="4" fill="#24324a"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+  <div class="hazard top"></div>
+  <div class="hazard bottom"></div>
+  <div id="crane"><div class="rail" id="rail"></div><div id="hook"><div class="cable"></div><div class="tag" id="hookTag">1</div></div></div>
+
+  <!-- 1 TITLE -->
+  <section class="slide" id="s-title" data-title="Start" data-tip="Hi, I'm Hattie! Press → to start the shift. (Psst: I like being clicked.)">
+    <div class="title-wrap">
+      <div>
+        <span class="kicker pop">🦺 Theory class presentation</span>
+        <h1 class="pop" style="--d:1">Hard Hat <span class="hl">Heroes</span><br><span style="font-size:40px">Real-time PPE compliance monitoring</span></h1>
+        <p class="lead pop" style="--d:2">A camera watches a construction site. Our system spots workers <b>without a helmet or vest</b> inside a danger zone, waits <b>3 seconds</b> to be sure, and raises <b>one</b> alert with a face-blurred photo. All on one laptop, no cloud.</p>
+        <div class="start-hint pop" style="--d:3">Press <kbd>→</kbd> to start the shift <span style="font-size:22px">👷</span></div>
+        <p class="team pop" style="--d:4">Press <kbd>M</kbd> for the site map &nbsp;·&nbsp; <kbd>?</kbd> for help</p>
+      </div>
+      <div class="hero" id="hero"><svg class="bighat"><use href="#hattie"/></svg></div>
+    </div>
+  </section>
+
+  <!-- 2 PROBLEM -->
+  <section class="slide" id="s-problem" data-title="Problem" data-tip="Nine cameras, one tired human. Watch the red popups: that's what a 'beep every frame' system would do.">
+    <span class="kicker pop">The problem</span>
+    <h2 class="pop" style="--d:1">One person, many cameras, <span class="hl">tiny mistakes</span></h2>
+    <div class="row" style="margin-top:14px">
+      <div class="col" style="width:490px">
+        <div class="camwall pop" style="--d:2" id="camwall"></div>
+        <div class="pop" style="--d:3;display:flex;align-items:center;gap:12px"><span class="eyes">👀</span><span class="sub" style="margin:0">A guard watching 9 feeds misses short violations. A naive detector beeps on <i>every frame</i> and nobody listens any more.</span></div>
+      </div>
+      <div class="col" style="flex:1">
+        <div class="card pop" style="--d:3"><h3>🎯 Our goal</h3><p>Detect <b>person, helmet, no_helmet, vest, no_vest</b>, follow each worker over time, and raise <b>one</b> alert per real violation inside a danger zone, with a face-blurred snapshot. Runs <b>locally</b> so video stays on site.</p></div>
+        <div class="card pop" style="--d:4"><h3>📏 Targets from the project guide</h3>
+          <ul class="targets"><li>Recall: person ≥ <b>0.90</b>, no_helmet ≥ <b>0.85</b></li><li>≥ <b>10 FPS</b> for one 1080p stream on a laptop CPU</li><li>After speed-ups, no_helmet recall drops ≤ <b>5 points</b></li><li>&lt; <b>2</b> false alarms per hour</li></ul></div>
+        <div class="pop note-hand" style="--d:5">Spoiler: we'll check each one at the end ✔✘</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 PIPELINE -->
+  <section class="slide" id="s-pipeline" data-title="Pipeline" data-tip="Click any station, or press → to send the frame down the belt one station at a time.">
+    <span class="kicker pop">How it works</span>
+    <h2 class="pop" style="--d:1">The <span class="hl">conveyor belt</span>: one frame's journey</h2>
+    <p class="sub pop" style="--d:2">Every 1 of ~25 frames per second rides this belt. Press <kbd>→</kbd> to move the parcel, or click a station.</p>
+    <div class="belt pop" style="--d:3" id="belt">
+      <div class="track"></div>
+      <div class="parcel" id="parcel">🎞️</div>
+    </div>
+    <div class="card pinfo pop" style="--d:4" id="pinfo"><h3>🎞️ Video in</h3><p>A camera stream or a recorded clip, read frame by frame with OpenCV.</p></div>
+  </section>
+
+  <!-- 4 WALKTHROUGH ON A REAL FRAME -->
+  <section class="slide" id="s-frame" data-title="Real frame" data-tip="This is a REAL test photo and these are the model's REAL boxes. Press → to go step by step.">
+    <span class="kicker pop">Walkthrough 1 · real photo, real model output</span>
+    <h2 class="pop" style="--d:1">Watch the system <span class="hl">think</span>, step by step</h2>
+    <div class="wt">
+      <div class="photo pop" style="--d:2" id="framePhoto"><img src="assets/img/demo_clean.jpg" alt="Test photo from the dataset"><svg id="frameSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg></div>
+      <div class="steps pop" style="--d:3" id="frameSteps">
+        <div class="step" data-i="0"><b>1</b><div><h4>Raw frame</h4><p>One picture from the camera. The computer only sees pixels.</p></div></div>
+        <div class="step" data-i="1"><b>2</b><div><h4>Detect</h4><p>YOLO11s draws boxes for 5 classes, each with a confidence score.</p></div></div>
+        <div class="step" data-i="2"><b>3</b><div><h4>Match PPE to people</h4><p>Each helmet / vest box is given to the person it sits on (overlap rule).</p></div></div>
+        <div class="step" data-i="3"><b>4</b><div><h4>Track + verdict</h4><p>Each worker gets an ID and a status: H = helmet, V = vest (ok / missing).</p></div></div>
+        <div class="step" data-i="4"><b>5</b><div><h4>Protect privacy</h4><p>Faces (top 25% of each person box) are blurred before anything is stored.</p></div></div>
+      </div>
+    </div>
+    <div class="src" id="frameSrc"></div>
+  </section>
+
+  <!-- 5 MATCHING DEMO -->
+  <section class="slide" id="s-match" data-title="Matching" data-tip="Grab the dashed box and drag it around. The scores use the same formula as our Python code.">
+    <span class="kicker pop">Walkthrough 2 · drag me!</span>
+    <h2 class="pop" style="--d:1">Whose <span class="hl">helmet</span> is this?</h2>
+    <div class="match">
+      <div class="photo pop" style="--d:2"><img src="assets/img/demo_clean.jpg" alt="Test photo"><svg id="matchSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="touch-action:none"></svg></div>
+      <div class="col pop" style="--d:3">
+        <div class="row" style="gap:8px"><span class="chip on" data-item="helmet">⛑️ helmet</span><span class="chip" data-item="vest">🦺 vest</span><button class="btn ghost" id="matchReset">↺ reset</button></div>
+        <div class="card"><h3>The rule (from <span class="mono">association.py</span>)</h3>
+          <p>① ≥ <b>50%</b> of the item must be inside the person box (raised <b>15%</b> for helmets).<br>② Its centre must be in the right band: <b>top 40%</b> (helmet) or <b>10–85%</b> (vest).<br>③ Score = containment × (0.5 + 0.5 × centredness). Best score wins.</p></div>
+        <div class="card" id="matchScores"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 ZONE + TIMER GAME -->
+  <section class="slide" id="s-zone" data-title="3-second rule" data-tip="Drag the worker into the red zone. Take the helmet off. Count to three... Try the 'flaky camera' switch too!">
+    <span class="kicker pop">Walkthrough 3 · play with it</span>
+    <h2 class="pop" style="--d:1">The <span class="hl">3-second rule</span>: one alert, not a hundred</h2>
+    <div class="zone-wrap">
+      <div class="pop" style="--d:2;position:relative"><svg id="zoneSvg" viewBox="0 0 760 470"></svg><div id="zoneStamp"></div></div>
+      <div class="col pop" style="--d:3;gap:10px">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn" id="hatBtn">⛑️ Take helmet OFF</button>
+          <button class="btn ghost" id="walkBtn">🚶 Auto-walk</button>
+          <span class="chip" id="flakyBtn">📷 flaky camera: off</span>
+        </div>
+        <div class="row" style="align-items:center;gap:14px">
+          <svg class="timer-ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="#fff" stroke="#eee5d0" stroke-width="14"/><circle id="ring" cx="75" cy="75" r="62" fill="none" stroke="#ef476f" stroke-width="14" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6" transform="rotate(-90 75 75)"/><text id="ringTxt" x="75" y="84" text-anchor="middle" font-size="30" font-weight="900" fill="#24324a">0.0 s</text></svg>
+          <div class="col" style="gap:4px;font-size:15px">
+            <div>Smoothed helmet: <b id="zHelmet">ok</b></div>
+            <div>Feet in zone: <b id="zIn">no</b></div>
+            <div>Event: <b id="zEvent">none</b></div>
+          </div>
+        </div>
+        <div class="versus">
+          <div class="card"><div class="tiny">Naive "beep every frame"</div><div class="big" id="naiveN" style="color:var(--red)">0</div><div class="tiny">alerts</div></div>
+          <div class="card"><div class="tiny">Our system</div><div class="big" id="oursN" style="color:var(--green)">0</div><div class="tiny">alerts</div></div>
+        </div>
+        <div class="alert-log" id="alertLog"></div>
+        <div class="tiny">Same settings as <span class="mono">config.py</span>: 25 fps, vote over 15 frames (≥60% → missing), alert at <b>3 s</b>, gaps &lt; <b>1 s</b> don't reset.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 DATA -->
+  <section class="slide" id="s-data" data-title="Data" data-tip="Detective time: the same photo hid inside several mosaics. Click the mosaic picture to zoom in.">
+    <span class="kicker pop">Data · a detective story 🔍</span>
+    <h2 class="pop" style="--d:1">2,801 images… but only <span class="hl">700 real photos</span></h2>
+    <div class="row" style="margin-top:6px">
+      <div class="col" style="width:560px">
+        <div class="card pop" style="--d:2"><h3>📦 Dataset</h3><p><b>Construction Site Safety</b> (Roboflow, CC BY 4.0). Picked because it boxes the <i>missing</i> items too: NO-Hardhat, NO-Safety Vest. Mapped to our 5 classes; masks, cones and machines dropped.</p></div>
+        <div class="card pop" style="--d:3"><h3>🕵️ The leak</h3><p>Roboflow's training images are <b>2×2 mosaics</b>. One photo can hide in several mosaics under different file names. Our first random split put <b>385 mosaics</b> into the test set → scores looked too good.</p>
+          <div class="row" style="margin-top:10px;align-items:center;gap:16px"><div class="mosaic-demo" id="mosaicDemo"></div><div><div class="big" style="font-size:34px">0.699 → 0.608</div><div class="tiny">YOLO11s no_helmet recall: leaky split → clean photos</div></div></div></div>
+      </div>
+      <div class="col" style="flex:1">
+        <img src="../report/figures/fig_mosaics.jpg" class="zoomable pop" style="--d:3;width:100%;height:230px;object-fit:cover;border-radius:16px;box-shadow:var(--shadow);border:4px solid #fff" alt="Two training mosaics">
+        <div class="pop" style="--d:4"><b>The fix (split v2):</b> test = <b>196 clean photos</b>; 40 mosaics that copied test photos removed; rest split by group.</div>
+        <table class="t pop" style="--d:5"><tr><th>Split</th><th>Images</th><th>person</th><th>helmet</th><th>no_hel.</th><th>vest</th><th>no_vest</th></tr>
+          <tr><td>train</td><td>2,180</td><td>7,984</td><td>2,626</td><td>1,944</td><td>2,531</td><td>3,315</td></tr>
+          <tr><td>val</td><td>385</td><td>1,412</td><td>459</td><td>336</td><td>455</td><td>589</td></tr>
+          <tr><td>test</td><td>196</td><td>340</td><td>189</td><td>110</td><td>102</td><td>196</td></tr></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 PRETRAINED + FINE-TUNING -->
+  <section class="slide" id="s-tune" data-title="Fine-tuning" data-tip="Pre-trained = already knows how to see. Fine-tuning = teaching it what a hard hat is. Press → to run the training.">
+    <span class="kicker pop">Pre-trained + fine-tuning</span>
+    <h2 class="pop" style="--d:1">Don't teach a baby to see. <span class="hl">Teach an expert</span> what a helmet is.</h2>
+    <div class="row" style="margin-top:10px">
+      <div class="col" style="width:560px">
+        <div class="card pop" style="--d:2"><h3>🧠 Start: COCO weights</h3><p>The public models already learned 80 everyday classes from COCO (118k photos). But <b>none</b> of them is "helmet" or "vest". Only "person" is useful.</p>
+          <div class="classes" id="cocoClasses" style="margin-top:10px"></div></div>
+        <div class="card pop" style="--d:3"><h3>🔧 Fine-tune on PPE photos (Colab T4 GPU)</h3>
+          <div class="ep" style="margin-top:8px"><b style="width:96px">YOLO11s</b><div class="bar"><i id="epY"></i></div><span class="mono" id="epYt" style="width:150px">60 epochs · 0.69 h</span></div>
+          <div class="ep" style="margin-top:8px"><b style="width:96px">RT-DETR-L</b><div class="bar"><i id="epR"></i></div><span class="mono" id="epRt" style="width:150px">30 epochs · 1.29 h</span></div>
+          <button class="btn" id="trainBtn" style="margin-top:12px">▶ Run training (sped up a lot!)</button></div>
+      </div>
+      <div class="col" style="flex:1">
+        <img src="../report/figures/fig_curves.png" class="zoomable pop" style="--d:3;width:100%;border-radius:16px;box-shadow:var(--shadow);border:4px solid #fff;background:#fff" alt="Validation mAP per epoch">
+        <div class="card pop" style="--d:4"><h3>📈 Were the epochs enough?</h3><p>Both curves still rise at the end. YOLO11s: +0.010 mAP@0.5:0.95 in its last 5 epochs (almost flat). RT-DETR-L: +0.051 in its last 10 → it could use <b>more epochs</b>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 FACE-OFF -->
+  <section class="slide" id="s-faceoff" data-title="Face-off" data-tip="Ding ding! Two detectors, same 196 clean test photos, same precision (0.85). Press → to ring the bell.">
+    <span class="kicker pop">The face-off 🥊</span>
+    <h2 class="pop" style="--d:1">YOLO11s <span class="hl">vs</span> RT-DETR-L</h2>
+    <div class="ring pop" style="--d:2">
+      <div class="fighter"><div class="face">⚡</div><h3 style="color:var(--blue)">YOLO11s</h3><div class="tiny">one-stage CNN · 9.4 M parameters</div></div>
+      <div class="referee" id="referee" title="the referee">🧑‍⚖️<div class="tiny">same test, same precision</div></div>
+      <div class="fighter"><div class="face">🧠</div><h3 style="color:var(--purple)">RT-DETR-L</h3><div class="tiny">transformer · 32.8 M parameters</div></div>
+    </div>
+    <div id="bouts" class="pop" style="--d:3;margin-top:8px"></div>
+    <div class="verdict pop" style="--d:4" id="verdict">RT-DETR-L is more accurate… but on a laptop CPU it is <b>7× slower</b>. So we deploy <b style="color:var(--blue)">YOLO11s</b> on the CPU and keep RT-DETR-L for a GPU.</div>
+  </section>
+
+  <!-- 10 THRESHOLD SLIDER -->
+  <section class="slide" id="s-thresh" data-title="Threshold" data-tip="Slide left: catch more, but more false boxes. Slide right: fewer false boxes, but more misses. Real numbers on all 196 test photos.">
+    <span class="kicker pop">Walkthrough 4 · the confidence dial</span>
+    <h2 class="pop" style="--d:1">How sure must the model be? <span class="hl">You choose.</span></h2>
+    <div class="row" style="margin-top:8px">
+      <div class="col" style="width:600px">
+        <div class="row pop" style="--d:2;gap:6px;flex-wrap:wrap" id="classChips"></div>
+        <div class="card pop" style="--d:2;padding:12px"><canvas id="threshChart" width="560" height="270"></canvas></div>
+        <div class="pop" style="--d:3"><input type="range" id="thresh" min="0" max="18" step="1" value="4"><div class="row" style="justify-content:space-between;font-weight:800;font-size:14px"><span>😬 catch everything</span><span>threshold <span id="threshV" class="mono">0.25</span></span><span>🙈 only when very sure</span></div></div>
+      </div>
+      <div class="col" style="flex:1">
+        <div class="row pop" style="--d:3;gap:10px">
+          <div class="card stat" style="flex:1"><div class="n" id="tFound">-</div><div class="l" id="tFoundL">found</div></div>
+          <div class="card stat" style="flex:1"><div class="n" id="tFalse" style="color:var(--red)">-</div><div class="l">false boxes</div></div>
+          <div class="card stat" style="flex:1"><div class="n" id="tPrec" style="color:var(--blue)">-</div><div class="l">precision</div></div>
+        </div>
+        <div class="photo pop" style="--d:4"><img src="assets/img/demo_clean.jpg" alt="Test photo"><svg id="threshSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg></div>
+        <div class="tiny pop" style="--d:5">Our pipeline uses <b>0.25</b> for PPE boxes (and 0.10 for people, so the tracker keeps weak boxes). For missing helmets, <i>missing one</i> is the costly error.</div>
+      </div>
+    </div>
+    <div class="src">Computed for this presentation: YOLO11s v2 at 544 px on the 196 clean test photos, IoU ≥ 0.5.</div>
+  </section>
+
+  <!-- 11 SPEED -->
+  <section class="slide" id="s-speed" data-title="Speed-ups" data-tip="Pick an engine. Green bar = inside the guide's 5-point limit. The needle shows full-pipeline FPS where we measured it.">
+    <span class="kicker pop">Deployment · making it fast on a laptop</span>
+    <h2 class="pop" style="--d:1">Pick an <span class="hl">engine</span> 🏎️</h2>
+    <p class="sub pop" style="--d:2">AMD Ryzen 5 7430U laptop, CPU only. Each variant timed twice on 150 frames of a 1080p clip; accuracy on the 196 test photos.</p>
+    <div class="row">
+      <div class="col" style="width:520px">
+        <div class="engines pop" style="--d:3" id="engines"></div>
+        <div class="card pop" style="--d:4"><h3>🎥 More cameras at once (544 px)</h3><div class="row" style="gap:6px;margin:6px 0"><span class="chip on" data-n="1">1 camera</span><span class="chip" data-n="2">2</span><span class="chip" data-n="4">4</span></div><div class="cams" id="streamCams"></div><p id="streamTxt" style="margin-top:6px"></p></div>
+      </div>
+      <div class="col pop" style="--d:4;flex:1">
+        <div class="card" id="engineInfo"></div>
+        <div class="card" style="display:flex;gap:16px;align-items:center"><svg class="gauge" viewBox="0 0 300 180" id="gauge"></svg><div id="gaugeTxt" style="font-size:15px"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 WEATHER MACHINE -->
+  <section class="slide" id="s-weather" data-title="Robustness" data-tip="Make it dark, shake the camera, add static... then try the fix. Boxes are the model's REAL output on each version of the photo.">
+    <span class="kicker pop">Walkthrough 5 · the weather machine 🌦️</span>
+    <h2 class="pop" style="--d:1">Bad weather for the <span class="hl">camera</span></h2>
+    <div class="row" style="margin-top:6px">
+      <div class="col" style="width:620px">
+        <div class="weather pop" style="--d:2" id="wxBtns"></div>
+        <div class="photo pop" style="--d:3"><img id="wxImg" src="assets/img/demo_clean.jpg" alt="Stressed test photo"><svg id="wxSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg><div class="rain" id="wxRain"></div></div>
+      </div>
+      <div class="col" style="flex:1">
+        <div class="card pop" style="--d:3" id="wxInfo"></div>
+        <div class="card pop" style="--d:4"><h3>All 196 test photos (544 px)</h3><table class="t" id="wxTable" style="box-shadow:none"></table></div>
+        <div class="tiny pop" style="--d:5">Stress is synthetic: low light ×0.3 + gamma 1.5; horizontal motion blur 3% of width; Gaussian noise σ = 25. Recall at precision ≥ 0.85.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 FRONT END -->
+  <section class="slide" id="s-app" data-title="Front end" data-tip="Click the screenshots to shuffle the deck. It's a Streamlit page that runs on localhost only.">
+    <span class="kicker pop">The front end</span>
+    <h2 class="pop" style="--d:1">A dashboard anyone can <span class="hl">click</span></h2>
+    <div class="row">
+      <div class="shots pop" style="--d:2;width:800px" id="shots">
+        <img src="../report/figures/fig_f_app_image.png" alt="Image mode">
+        <img src="../report/figures/fig_f_app_alerts.png" alt="Alert table">
+        <img src="../report/figures/fig_f_app_video.png" alt="Video mode">
+      </div>
+      <div class="col" style="flex:1">
+        <div class="card pop" style="--d:3"><h3>① Input</h3><p>Pick a sample clip or upload one. Choose detector, confidence, input size (544 px) and alert time.</p></div>
+        <div class="card pop" style="--d:4"><h3>② Press Run</h3><p>A progress bar follows the pipeline.</p></div>
+        <div class="card pop" style="--d:5"><h3>③ Output</h3><p>Annotated video, alert table, face-blurred snapshots, CSV download. Image mode shows boxes per class.</p></div>
+        <div class="card pop mono" style="--d:6;font-size:13px">streamlit run app.py<br>→ http://localhost:8501</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 LIVE RESULTS -->
+  <section class="slide" id="s-live" data-title="Live results" data-tip="These are real recordings from the dashboard. Click the mystery card for the plot twist!">
+    <span class="kicker pop">Live results · 17 Dec 2026</span>
+    <h2 class="pop" style="--d:1">We ran it <span class="hl">for real</span></h2>
+    <div class="row" style="margin-top:6px">
+      <div class="col" style="width:640px">
+        <video id="liveVid" class="pop" style="--d:2;width:640px" src="assets/video/live_scaffold.mp4" controls muted loop playsinline></video>
+        <div class="row pop" style="--d:3;gap:6px"><span class="chip on" data-v="live_scaffold.mp4">🏗️ scaffold clip</span><span class="chip" data-v="live_highview.mp4">🚁 high-view clip</span></div>
+      </div>
+      <div class="col" style="flex:1">
+        <table class="t pop" style="--d:3"><tr><th>Clip</th><th>Seconds</th><th>FPS</th><th>Events / alerts</th></tr>
+          <tr><td>🏗️ scaffold (720p)</td><td>14.7</td><td>7.63</td><td>8 / 4</td></tr>
+          <tr><td>🚶 corridor (1080p)</td><td>17.5</td><td>3.53</td><td>0 / 0</td></tr>
+          <tr><td>🚁 high view (1080p)</td><td>5.8</td><td>5.76</td><td>1 / 0</td></tr></table>
+        <div class="card pop" style="--d:4"><div id="liveAlerts" class="tiny"></div></div>
+        <div class="card reveal-card pop" style="--d:5" id="twist"><h3>🎭 Plot twist (click me)</h3><div class="hidden"><p>All 4 scaffold alerts are on workers who <b>do</b> wear vests… <b>orange</b> ones under harness straps. Training vests were mostly lime/yellow → false alarms. High-view clip: 1 event ended before 3 s → correctly <b>no</b> alert.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 SCOREBOARD -->
+  <section class="slide" id="s-score" data-title="Scoreboard" data-tip="Honesty corner: here is exactly what we hit and what we missed.">
+    <span class="kicker pop">The scoreboard</span>
+    <h2 class="pop" style="--d:1">Targets: what we <span class="hl">hit</span> and what we didn't</h2>
+    <div class="score" id="scoreGrid" style="margin-top:10px"></div>
+    <div class="card pop" style="--d:8;margin-top:12px"><p><b>Not done yet:</b> tracking scores (MOTA / IDF1) and false alarms per hour need hand-labelled video; the 102 local frames need a human check; no GPU / edge board tested.</p></div>
+  </section>
+
+  <!-- 16 END -->
+  <section class="slide" id="s-end" data-title="Shift over" data-tip="Shift over! Thanks for watching. Any questions? (Try the Konami code... ↑↑↓↓←→←→BA)">
+    <div class="title-wrap">
+      <div>
+        <span class="kicker pop">Conclusion</span>
+        <h1 class="pop" style="--d:1;font-size:56px">Shift <span class="hl">over</span> 🏁</h1>
+        <ul class="targets pop" style="--d:2;font-size:19px">
+          <li>✅ Works end to end on one laptop: detect → match → track → zone + 3 s → one face-blurred alert</li>
+          <li>🔍 A leak-free split mattered: the leaky one overstated no_helmet recall by ~9 points</li>
+          <li>🏎️ On a CPU, a smaller input (544 px) beat INT8 as a speed-up</li>
+          <li>🧯 Weak spots: missing-helmet recall, orange vests, noisy / blurry frames</li>
+        </ul>
+        <div class="card pop" style="--d:3;margin-top:12px"><h3>Next steps</h3><p>Check the local frames → fine-tune with orange vests · label 1 h of video for false alarms/h and MOTA · train with blur + noise · RT-DETR-L where a GPU exists.</p></div>
+        <div class="start-hint pop" style="--d:4">Questions? 🙋</div>
+      </div>
+      <div class="hero"><svg class="bighat" id="endHat"><use href="#hattie"/></svg></div>
+    </div>
+  </section>
+
+  <!-- overlays -->
+  <div class="overlay" id="map"><span class="kicker">Site map</span><h2>Jump to any building 🗺️</h2><div class="grid" id="mapGrid"></div><p class="tiny" style="margin-top:16px">Press <kbd>M</kbd> or <kbd>Esc</kbd> to close.</p></div>
+  <div class="overlay" id="help"><span class="kicker">Controls</span><h2>How to drive this thing</h2>
+    <div class="keys"><div><kbd>→</kbd> / <kbd>Space</kbd> next (walkthroughs step first) &nbsp; <kbd>←</kbd> back</div><div><kbd>Home</kbd> / <kbd>End</kbd> first / last slide</div><div><kbd>M</kbd> site map &nbsp; <kbd>?</kbd> this help &nbsp; <kbd>Esc</kbd> close</div><div>Click pictures to zoom. Drag things that look draggable. 👀</div></div></div>
+  <div id="lightbox"><img alt=""></div>
+  <div id="toast"></div>
+  <div id="siren"></div>
+  <div id="bubble"></div>
+  <svg id="mascot" title="Hattie"><use href="#hattie"/></svg>
+</div>
+
+<script src="assets/data/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

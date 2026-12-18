@@ -1,0 +1,29 @@
+# Local pipeline (Windows 11, Python 3.13.14, CPU). Versions = what was installed and tested on 17 Dec 2026.
+ultralytics==8.4.243
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.4.4
+opencv-python==5.0.0.93
+PyYAML==6.0.4
+scipy==1.18.1
+matplotlib==3.10.9
+pillow==12.2.0
+psutil==5.9.5
+onnx==1.23.2
+onnxruntime==1.32.0
+onnxslim==0.1.100
+# web front end (app.py)
+streamlit==1.68.0
+pandas==3.1.2
+imageio-ffmpeg==0.6.0   # bundled ffmpeg: re-encodes the annotated video to H.264 so the browser can play it
+# only for tools/screenshot_app.py (report screenshots; drives the installed Microsoft Edge, no browser download)
+playwright==1.57.0
+# Deliverable 2 optimisation (OpenVINO export and INT8 with NNCF; tools/d2_*.py)
+openvino==2026.5.1
+nncf==2.19.0
+# lap==0.5.14 is installed by Ultralytics for ByteTrack matching; on this PC its DLL is blocked by Application
+# Control, and ppe_monitor/tracking.py falls back to Ultralytics' Python matcher automatically.
+#
+# Colab training environment (17 Dec 2026): Python 3.13.18, torch 2.14.1+cu130, ultralytics 8.4.243 (v1 run) /
+# 8.4.244 (v2 run, the reported one; `pip install ultralytics` picked the newer patch release),
+# opencv 4.14.0, numpy 2.4.6, GPU Tesla T4.

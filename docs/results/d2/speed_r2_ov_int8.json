@@ -1,0 +1,21 @@
+{
+ "weights": "yolo11s_v2_int8_openvino_model",
+ "imgsz": 640,
+ "file_mb": 9.6,
+ "frames": 150,
+ "ms_mean": 108.9,
+ "ms_p50": 102.0,
+ "ms_p95": 173.7,
+ "fps": 9.19,
+ "peak_mem_mb": 1517.6,
+ "peak_mem_minus_frames_mb": 522.3,
+ "start_mem_mb": 47.5,
+ "cpu_percent_of_all_cores": 34.6,
+ "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+ "logical_cores": 12,
+ "video": "samples/pexels_5434220_workers_walking.mp4",
+ "resolution": [
+  1920,
+  1080
+ ]
+}

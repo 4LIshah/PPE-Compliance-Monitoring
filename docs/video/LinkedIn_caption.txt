@@ -1,0 +1,19 @@
+👷 Hard Hat Heroes: real-time PPE compliance monitoring with AI
+
+One safety officer can't watch every camera on a construction site. So we built a system that can.
+
+What it does:
+⛑️ Detects workers, helmets and hi-vis vests in live video (fine-tuned YOLO11s and RT-DETR-L)
+🧲 Matches each helmet and vest to the right worker (on the head = worn, in the hand = not worn)
+🏷️ Tracks every worker with an ID (ByteTrack)
+🚧 Raises ONE alert when someone is missing PPE inside a danger zone for 3 seconds, not a hundred alerts per minute
+🙈 Blurs faces in the evidence snapshots for privacy
+🖱️ Simple Streamlit dashboard: pick a video, draw zones, press Run
+
+Along the way we found a data leak in the public dataset and re-tested on clean photos for honest numbers. YOLO11s runs at about 9 FPS on full-HD video on a laptop CPU, with no GPU.
+
+Huge thanks to @Nabia Khalid for her guidance throughout this project 🙏
+
+Built with my teammate @Hassam Ur Rehman at Bahria University Islamabad.
+
+#ComputerVision #DeepLearning #YOLO #ConstructionSafety #AI #MachineLearning #Streamlit #StudentProject

@@ -1,0 +1,40 @@
+# Python / environment
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# big or generated folders (rebuilt by the scripts / notebook)
+outputs/
+share/
+archive/
+data/
+runs/
+local_dataset/raw_videos/
+local_dataset/preview/
+
+# models: keep only the default YOLO11s weights (+ its INT8 OpenVINO copy).
+# RT-DETR-L and the other exports are attached to the GitHub Release instead.
+models/*
+!models/yolo11s_v2_best.pt
+!models/yolo11s_v2_int8_openvino_model/
+!models/README.md
+
+# explainer video: keep the page, scripts and the final video; the rest is rebuilt
+docs/video/clip/
+docs/video/stills/
+docs/video/voice/
+docs/video/*.wav
+docs/video/Hard_Hat_Heroes_explainer.mp4
+docs/video/Hard_Hat_Heroes_LinkedIn.mp4
+docs/video/Hard_Hat_Heroes_LinkedIn_voice.mp4
+
+# Office lock files / OS junk
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# generated single-file copy of Final_Report (same content as the PDF)
+docs/report/Final_Report_standalone.html

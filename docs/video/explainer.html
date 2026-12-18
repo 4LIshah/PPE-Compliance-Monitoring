@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hard Hat Heroes - explainer video</title>
+<style>
+:root { --cream:#fffaf0; --ink:#24324a; --soft:#5b6b84; --line:#e7dcc4; --yellow:#ffc93c; --yellow2:#ffe08a; --orange:#ff8a3d;
+  --red:#ef476f; --green:#10b981; --teal:#14b8a6; --blue:#3a86ff; --purple:#8b5cf6; --sky:#dff1ff;
+  --font:"Segoe UI Rounded","Nunito","Segoe UI",system-ui,sans-serif; --hand:"Segoe Print","Comic Sans MS",cursive; }
+* { box-sizing:border-box; }
+html,body { margin:0; width:1280px; height:720px; overflow:hidden; font-family:var(--font); color:var(--ink); }
+#stage { position:relative; width:1280px; height:720px; background:var(--cream); overflow:hidden; }
+#stage::before { content:""; position:absolute; inset:0;
+  background-image:linear-gradient(rgba(58,134,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(58,134,255,.05) 1px,transparent 1px);
+  background-size:32px 32px; }
+.hazard { position:absolute; left:0; right:0; height:12px; z-index:30; background:repeating-linear-gradient(-45deg,var(--yellow) 0 18px,var(--ink) 18px 36px); }
+.hazard.top { top:0; } .hazard.bottom { bottom:0; height:8px; }
+#crane { position:absolute; top:12px; left:0; right:0; height:46px; z-index:25; }
+#crane .rail { position:absolute; top:8px; left:40px; right:40px; height:6px; border-radius:4px; background:#d9c9a3; }
+#crane .rail i { position:absolute; top:-3px; width:12px; height:12px; border-radius:50%; background:#fff; border:3px solid #d9c9a3; transform:translateX(-6px); }
+#crane .rail i.done { border-color:var(--orange); background:var(--yellow); }
+#hook { position:absolute; top:4px; }
+#hook .cable { width:2px; height:18px; background:var(--ink); margin:0 auto; }
+#hook .tag { position:absolute; left:50%; margin-top:-2px; background:var(--ink); color:#fff; font-weight:800; font-size:12px; padding:3px 9px; border-radius:9px; white-space:nowrap; transform-origin:top center; }
+.scene { position:absolute; inset:0; padding:70px 64px 40px; opacity:0; }
+h1,h2 { margin:0; font-weight:900; letter-spacing:-.5px; }
+h2 { font-size:44px; }
+.hl { background:linear-gradient(transparent 58%,var(--yellow2) 58%); padding:0 4px; }
+.kicker { display:inline-block; font-weight:900; font-size:14px; letter-spacing:2px; text-transform:uppercase; color:#fff; background:var(--orange); padding:5px 12px; border-radius:20px; margin-bottom:10px; }
+.card { background:#fff; border:3px solid var(--ink); border-radius:22px; box-shadow:0 6px 0 rgba(36,50,74,.18); padding:18px 22px; }
+.chip { display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:20px; background:#fff; border:3px solid var(--ink); border-radius:40px; padding:8px 16px; box-shadow:0 4px 0 rgba(36,50,74,.18); }
+.abs { position:absolute; }
+.mono { font-family:Consolas,monospace; }
+.sub { font-size:22px; color:var(--soft); font-weight:700; }
+.hand { font-family:var(--hand); }
+[data-pop],[data-slide] { opacity:0; }
+
+/* s1 */
+#s1 .hat { position:absolute; left:540px; top:110px; width:200px; }
+#s1 h1 { position:absolute; left:0; right:0; top:290px; text-align:center; font-size:84px; }
+#s1 .tag1 { position:absolute; left:0; right:0; top:400px; text-align:center; font-size:32px; font-weight:800; color:var(--soft); }
+#s1 .names { position:absolute; left:0; right:0; top:500px; display:flex; justify-content:center; gap:18px; }
+/* s2 */
+.tiles { position:absolute; left:610px; top:200px; display:grid; grid-template-columns:repeat(3,180px); gap:16px; }
+.tile { height:130px; border-radius:16px; background:#2b3a55; border:4px solid var(--ink); position:relative; overflow:hidden; font-size:46px; display:grid; place-items:center; }
+.tile .rec { position:absolute; top:8px; left:10px; width:10px; height:10px; border-radius:50%; background:#ef476f; }
+.tile .lbl { position:absolute; bottom:6px; right:10px; font-size:12px; color:#9fb0cc; font-weight:800; font-family:Consolas,monospace; }
+.tile .warn { position:absolute; inset:0; border:6px solid var(--red); border-radius:12px; opacity:0; }
+.officer { position:absolute; left:180px; top:230px; font-size:150px; }
+.zz { position:absolute; left:110px; top:470px; font-size:40px; font-weight:900; color:var(--purple); }
+/* s3 */
+.photo { position:absolute; left:80px; top:190px; width:440px; height:440px; border-radius:20px; border:4px solid var(--ink); overflow:hidden; box-shadow:0 8px 0 rgba(36,50,74,.18); }
+.photo img { width:100%; height:100%; object-fit:cover; }
+.photo svg { position:absolute; inset:0; }
+.classes { position:absolute; left:600px; top:200px; display:flex; flex-direction:column; gap:16px; }
+/* s4 */
+.belt { position:absolute; left:70px; right:70px; top:360px; height:22px; border-radius:12px; background:repeating-linear-gradient(90deg,#3b4a66 0 26px,#24324a 26px 52px); border:3px solid var(--ink); }
+.station { position:absolute; top:220px; width:160px; height:120px; border-radius:20px; background:#fff; border:3px solid var(--ink); text-align:center; padding-top:12px; box-shadow:0 5px 0 rgba(36,50,74,.18); }
+.station .em { font-size:42px; line-height:1; }
+.station .nm { font-weight:900; font-size:20px; margin-top:8px; }
+.frame { position:absolute; top:390px; width:120px; height:80px; border-radius:10px; border:3px solid var(--ink); overflow:hidden; background:#000; }
+.frame img { width:100%; height:100%; object-fit:cover; }
+.caption { position:absolute; left:0; right:0; top:520px; text-align:center; font-size:34px; font-weight:900; }
+.caption small { display:block; font-size:22px; color:var(--soft); font-weight:700; margin-top:6px; }
+/* s5 */
+.person { position:absolute; left:180px; top:195px; width:240px; height:440px; border:5px dashed var(--ink); border-radius:16px; }
+.band { position:absolute; left:0; right:0; border-radius:10px; }
+.fly { position:absolute; font-size:70px; }
+.verdict { position:absolute; font-weight:900; font-size:30px; padding:8px 16px; border-radius:16px; border:3px solid var(--ink); background:#fff; }
+/* s6 */
+.ring { position:absolute; left:120px; top:170px; width:340px; }
+.counter { font-size:30px; font-weight:900; }
+.bell { position:absolute; left:440px; top:160px; font-size:80px; }
+/* s7 */
+.race { position:absolute; left:70px; right:70px; top:180px; }
+.lane { display:grid; grid-template-columns:200px 1fr 1fr; gap:24px; align-items:center; margin-bottom:26px; }
+.lane .nm { font-weight:900; font-size:26px; }
+.barbox .t { font-size:15px; font-weight:800; color:var(--soft); margin-bottom:4px; }
+.bar { height:44px; border-radius:22px; border:3px solid var(--ink); background:#fff; overflow:hidden; position:relative; }
+.bar i { position:absolute; left:0; top:0; bottom:0; border-radius:18px; }
+.bar b { position:absolute; right:12px; top:7px; font-size:20px; }
+/* s8 */
+.vid { position:absolute; left:60px; top:180px; width:760px; height:428px; border-radius:20px; border:4px solid var(--ink); overflow:hidden; background:#000; box-shadow:0 8px 0 rgba(36,50,74,.2); }
+.vid img { width:100%; height:100%; object-fit:cover; }
+.live { position:absolute; top:12px; left:12px; background:var(--red); color:#fff; font-weight:900; font-size:15px; padding:4px 10px; border-radius:8px; }
+.facts { position:absolute; left:850px; top:170px; display:flex; flex-direction:column; gap:12px; width:380px; }
+.fact { font-size:18px; font-weight:800; padding:10px 18px; }
+.fact .big { font-size:28px; font-weight:900; display:block; }
+/* s9 */
+.dash { position:absolute; left:360px; top:185px; width:780px; border-radius:16px; border:4px solid var(--ink); overflow:hidden; box-shadow:0 10px 0 rgba(36,50,74,.2); background:#fff; }
+.dash img { width:100%; display:block; }
+.cursor { position:absolute; font-size:44px; z-index:5; }
+.steps { position:absolute; left:64px; top:190px; display:flex; flex-direction:column; gap:18px; width:250px; }
+/* s10 */
+#s10 h1 { position:absolute; left:0; right:0; top:150px; text-align:center; font-size:80px; }
+#s10 .thanks { position:absolute; left:0; right:0; top:280px; text-align:center; font-size:38px; font-weight:900; }
+#s10 .names { position:absolute; left:0; right:0; top:380px; display:flex; justify-content:center; gap:18px; }
+#s10 .stack { position:absolute; left:0; right:0; top:480px; text-align:center; font-size:20px; font-weight:800; color:var(--soft); }
+.confetti { position:absolute; width:12px; height:18px; border-radius:3px; z-index:20; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="hazard top"></div><div class="hazard bottom"></div>
+  <div id="crane"><div class="rail" id="rail"></div><div id="hook"><div class="cable"></div><div class="tag" id="hookTag">Start</div></div></div>
+
+  <!-- 1 intro -->
+  <section class="scene" id="s1">
+    <img class="hat" id="s1hat" src="../presentation/assets/img/hat.svg" alt="">
+    <h1 data-pop="1.0">Hard Hat <span class="hl">Heroes</span></h1>
+    <div class="tag1" data-slide="0,30" data-t="1.6">Real-time PPE compliance monitoring with AI 👷</div>
+    <div class="names">
+      <span class="chip" data-pop="2.4">🧑‍💻 Ali Shah</span>
+      <span class="chip" data-pop="2.7">🧑‍💻 Hassam Ur Rehman</span>
+    </div>
+  </section>
+
+  <!-- 2 problem -->
+  <section class="scene" id="s2">
+    <span class="kicker" data-pop="0.2">The problem</span>
+    <h2 data-slide="-40,0" data-t="0.3">One safety officer. <span class="hl">Many cameras.</span></h2>
+    <div class="officer" data-pop="0.8">🧍</div>
+    <div class="zz hand" id="zz">so many screens…</div>
+    <div class="tiles" id="tiles"></div>
+    <div class="abs sub" style="left:64px;top:600px;font-size:28px" data-slide="0,30" data-t="4.6">Someone takes off a helmet for 5 seconds… <b style="color:var(--red)">nobody sees it.</b></div>
+  </section>
+
+  <!-- 3 what it detects -->
+  <section class="scene" id="s3">
+    <span class="kicker" data-pop="0.2">Our idea</span>
+    <h2 data-slide="-40,0" data-t="0.3">An AI that <span class="hl">watches</span> every camera</h2>
+    <div class="photo" data-pop="0.6">
+      <img src="../presentation/assets/img/demo_clean.jpg" alt="">
+      <svg viewBox="0 0 440 440" id="boxes"></svg>
+    </div>
+    <div class="classes">
+      <span class="chip" data-slide="60,0" data-t="7.8">🧍 person</span>
+      <span class="chip" data-slide="60,0" data-t="8.3" style="border-color:var(--green)">⛑️ helmet</span>
+      <span class="chip" data-slide="60,0" data-t="9.4" style="border-color:var(--red)">🚫 no helmet</span>
+      <span class="chip" data-slide="60,0" data-t="8.8" style="border-color:var(--green)">🦺 vest</span>
+      <span class="chip" data-slide="60,0" data-t="9.8" style="border-color:var(--red)">❌ no vest</span>
+    </div>
+    <div class="abs card" style="left:880px;top:250px;width:340px;font-size:21px;font-weight:800" data-pop="4.0">
+      We took <span class="hl">pre-trained</span> detectors (YOLO11s and RT-DETR-L) and <span class="hl">fine-tuned</span> them on construction-site photos 🏗️
+    </div>
+  </section>
+
+  <!-- 4 pipeline -->
+  <section class="scene" id="s4">
+    <span class="kicker" data-pop="0.2">How it works</span>
+    <h2 data-slide="-40,0" data-t="0.3">Every frame rides the <span class="hl">conveyor belt</span></h2>
+    <div class="belt" id="belt"></div>
+    <div id="stations"></div>
+    <div class="frame" id="frameCard"><img src="clip/f040.jpg" alt=""></div>
+    <div class="caption" id="cap4"></div>
+  </section>
+
+  <!-- 5 association -->
+  <section class="scene" id="s5">
+    <span class="kicker" data-pop="0.2">Smart detail #1</span>
+    <h2 data-slide="-40,0" data-t="0.3">Whose <span class="hl">helmet</span> is this?</h2>
+    <div class="person" data-pop="0.7">
+      <div class="band" id="headBand" style="top:0;height:40%;background:rgba(255,201,60,.35)"></div>
+      <div class="band" id="torsoBand" style="top:30%;height:45%;background:rgba(20,184,166,.18)"></div>
+      <div class="abs" style="left:50%;top:6%;transform:translateX(-50%);font-size:120px">🧑</div>
+      <div class="abs hand" style="right:-120px;top:14%;font-size:22px;font-weight:700;color:#b07a00">head zone<br>(top 40%)</div>
+      <div class="abs hand" style="right:-120px;top:52%;font-size:22px;font-weight:700;color:var(--teal)">vest zone</div>
+    </div>
+    <div class="fly" id="hel1">⛑️</div>
+    <div class="fly" id="hel2">⛑️</div>
+    <div class="verdict" id="v1" style="left:600px;top:230px;color:var(--green)">✓ on the head = worn</div>
+    <div class="verdict" id="v2" style="left:600px;top:420px;color:var(--red)">✗ in the hand = NOT worn</div>
+    <div class="abs sub" style="left:600px;top:560px;width:600px" data-slide="0,30" data-t="6.8">Each helmet and vest is given to the worker whose box it sits in, and only in the right spot.</div>
+  </section>
+
+  <!-- 6 three second rule -->
+  <section class="scene" id="s6">
+    <span class="kicker" data-pop="0.2">Smart detail #2</span>
+    <h2 data-slide="-40,0" data-t="0.3">The <span class="hl">3-second rule</span> 🚧</h2>
+    <svg class="ring" viewBox="0 0 150 150" data-pop="0.6">
+      <circle cx="75" cy="75" r="62" fill="#fff" stroke="#eee5d0" stroke-width="14"/>
+      <circle id="ring" cx="75" cy="75" r="62" fill="none" stroke="#ef476f" stroke-width="14" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6" transform="rotate(-90 75 75)"/>
+      <text id="ringTxt" x="75" y="84" text-anchor="middle" font-size="30" font-weight="900" fill="#24324a">0.0 s</text>
+    </svg>
+    <div class="bell" id="bell">🔔</div>
+    <div class="abs card" style="left:560px;top:180px;width:640px" data-pop="0.9">
+      <div class="counter">🎞️ frames seen: <span id="frames" class="mono">0</span></div>
+      <div class="counter" style="margin-top:10px">🔔 alerts sent: <span id="alerts" class="mono">0</span></div>
+      <div class="sub" style="margin-top:12px">Worker without a helmet, inside the danger zone</div>
+    </div>
+    <div class="abs" style="left:560px;top:400px;width:660px;font-size:30px;font-weight:900" data-slide="0,30" data-t="6.3">
+      <span class="hl">One</span> alert per event, not one per frame. ✋<br>
+      <span class="sub">A 15-frame vote stops flicker, so one blurry frame never accuses anyone.</span>
+    </div>
+  </section>
+
+  <!-- 7 models -->
+  <section class="scene" id="s7">
+    <span class="kicker" data-pop="0.2">Two detectors, one race</span>
+    <h2 data-slide="-40,0" data-t="0.3">YOLO11s <span class="hl">vs</span> RT-DETR-L 🏁</h2>
+    <div class="race">
+      <div class="lane" style="margin-bottom:6px"><div></div><div class="sub" data-pop="0.6">🎯 accuracy (mAP@0.5, higher = better)</div><div class="sub" data-pop="0.6">⏱️ time per frame on a laptop CPU</div></div>
+      <div class="lane"><div class="nm" data-pop="0.8">⚡ YOLO11s</div>
+        <div class="bar"><i id="b1" style="background:var(--yellow)"></i><b id="b1t"></b></div>
+        <div class="bar"><i id="b3" style="background:var(--green)"></i><b id="b3t"></b></div></div>
+      <div class="lane"><div class="nm" data-pop="1.0">🎯 RT-DETR-L</div>
+        <div class="bar"><i id="b2" style="background:var(--blue)"></i><b id="b2t"></b></div>
+        <div class="bar"><i id="b4" style="background:var(--red)"></i><b id="b4t"></b></div></div>
+    </div>
+    <div class="abs card" style="left:70px;top:470px;width:560px;font-size:22px;font-weight:800" data-pop="4.4">🏆 RT-DETR is a bit more accurate,<br>⚡ but YOLO is about <span class="hl">7× faster</span>, so it runs the live demo.</div>
+    <div class="abs card" style="left:670px;top:470px;width:540px;font-size:20px;font-weight:800" data-pop="8.8">🕵️ We caught a <span class="hl">data leak</span> in the dataset and re-tested on <b>196 clean photos</b> for honest numbers.</div>
+  </section>
+
+  <!-- 8 live -->
+  <section class="scene" id="s8">
+    <span class="kicker" data-pop="0.2">Real video</span>
+    <h2 data-slide="-40,0" data-t="0.3">We ran it on a <span class="hl">real site</span> 🎥</h2>
+    <div class="vid" data-pop="0.6"><img id="clip" src="clip/f001.jpg" alt=""><div class="live">● LIVE OUTPUT</div></div>
+    <div class="facts">
+      <div class="card fact" data-slide="60,0" data-t="3.0"><span class="big">~9 FPS</span>on full-HD video, laptop CPU, no GPU</div>
+      <div class="card fact" data-slide="60,0" data-t="7.2"><span class="big">🏷️ IDs</span>every worker tracked across frames</div>
+      <div class="card fact" data-slide="60,0" data-t="5.2"><span class="big">🟧 Zones</span>alerts only inside danger areas</div>
+      <div class="card fact" data-slide="60,0" data-t="8.8"><span class="big">🙈 Privacy</span>faces blurred in the evidence</div>
+    </div>
+  </section>
+
+  <!-- 9 dashboard -->
+  <section class="scene" id="s9">
+    <span class="kicker" data-pop="0.2">Dashboard</span>
+    <h2 data-slide="-40,0" data-t="0.3">Anyone can use it: <span class="hl">click Run</span> 🖱️</h2>
+    <div class="steps">
+      <span class="chip" data-slide="-60,0" data-t="3.3">1️⃣ pick a video</span>
+      <span class="chip" data-slide="-60,0" data-t="4.1">2️⃣ draw danger zones</span>
+      <span class="chip" data-slide="-60,0" data-t="5.1">3️⃣ press Run</span>
+      <span class="chip" data-slide="-60,0" data-t="5.9">4️⃣ get alerts + snapshots</span>
+    </div>
+    <div class="dash" id="dash"><img src="../report/figures/fig_f_app_video.png" alt=""></div>
+    <div class="cursor" id="cursor">👆</div>
+  </section>
+
+  <!-- 10 outro -->
+  <section class="scene" id="s10">
+    <h1 data-pop="0.3">Shift <span class="hl">over</span> 🏁</h1>
+    <div class="thanks" data-slide="0,30" data-t="1.0">Thank you, Ma'am Nabia Khalid, for guiding us! 🙏</div>
+    <div class="names">
+      <span class="chip" data-pop="3.6">👷 Ali Shah</span>
+      <span class="chip" data-pop="3.9">👷 Hassam Ur Rehman</span>
+    </div>
+    <div class="stack" data-slide="0,20" data-t="4.8">YOLO11 · RT-DETR · ByteTrack · OpenVINO · Streamlit</div>
+    <div id="confetti"></div>
+  </section>
+</div>
+
+<script src="timings.js"></script>
+<script>
+const SCENES = [
+  { id:"s1",  a:0,  b:6,  tag:"Start" },
+  { id:"s2",  a:6,  b:12, tag:"Problem" },
+  { id:"s3",  a:12, b:20, tag:"Idea" },
+  { id:"s4",  a:20, b:32, tag:"Pipeline" },
+  { id:"s5",  a:32, b:40, tag:"Matching" },
+  { id:"s6",  a:40, b:47, tag:"3-second rule" },
+  { id:"s7",  a:47, b:55, tag:"Models" },
+  { id:"s8",  a:55, b:64, tag:"Real video" },
+  { id:"s9",  a:64, b:70, tag:"Dashboard" },
+  { id:"s10", a:70, b:76, tag:"Done!" },
+];
+if (window.LENS) { let a = 0; SCENES.forEach((s, i) => { s.a = a; s.b = a + window.LENS[i]; a = s.b; }); }
+const DURATION = SCENES[SCENES.length - 1].b;
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const back = p => { const c1 = 1.9, c3 = c1 + 1; return p <= 0 ? 0 : 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const bounce = p => { const n = 7.5625, d = 2.75;
+  if (p < 1 / d) return n * p * p; if (p < 2 / d) return n * (p -= 1.5 / d) * p + .75;
+  if (p < 2.5 / d) return n * (p -= 2.25 / d) * p + .9375; return n * (p -= 2.625 / d) * p + .984375; };
+const lerp = (a, b, p) => a + (b - a) * p;
+
+// ---------- build dynamic bits ----------
+const rail = $("rail");
+SCENES.forEach((s, i) => { const d = document.createElement("i"); d.style.left = (i / (SCENES.length - 1) * 100) + "%"; rail.appendChild(d); });
+const tiles = $("tiles");
+const tileEm = ["👷", "👷‍♀️", "🏗️", "👷", "🚧", "👷‍♂️"];
+tileEm.forEach((e, i) => { tiles.insertAdjacentHTML("beforeend",
+  `<div class="tile" data-pop="${1.0 + i * 0.25}"><span class="rec"></span><span class="em">${e}</span><span class="lbl">CAM ${i + 1}</span><div class="warn"></div></div>`); });
+const BOXES = [ // x,y,w,h in 440 px space, colour, label, time
+  [10, 140, 135, 300, "#3a86ff", "person", 1.4], [125, 75, 105, 330, "#3a86ff", "person", 1.6], [235, 80, 115, 360, "#3a86ff", "person", 1.8],
+  [160, 78, 50, 66, "#10b981", "helmet", 2.4], [70, 145, 65, 70, "#ef476f", "no helmet", 2.8], [265, 82, 55, 66, "#ef476f", "no helmet", 3.1] ];
+$("boxes").innerHTML = BOXES.map((b, i) => `<g id="bx${i}" opacity="0"><rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="6" fill="none" stroke="${b[4]}" stroke-width="4" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+  <rect x="${b[0]}" y="${b[5] === "person" ? b[1] + b[3] - 20 : b[1] - 20}" width="${b[5].length * 9 + 12}" height="20" rx="5" fill="${b[4]}"/><text x="${b[0] + 6}" y="${b[5] === "person" ? b[1] + b[3] - 5 : b[1] - 5}" font-size="14" font-weight="800" fill="#fff" font-family="Segoe UI">${b[5]}</text></g>`).join("");
+const STATIONS = [
+  ["🔍", "Detect", "Find people, helmets and vests", "a fine-tuned detector looks at the frame"],
+  ["🧲", "Match", "Give each helmet to its owner", "helmet on the head, vest on the body"],
+  ["🏷️", "Track", "Keep the same ID for each worker", "ByteTrack follows worker #4 across frames"],
+  ["🗳️", "Smooth", "Vote over the last 15 frames", "one bad frame can't flip the result"],
+  ["🚧", "Zone", "Are their feet in a danger zone?", "zones are polygons drawn on the camera view"],
+  ["🔔", "Alert", "Missing PPE for 3 s? Alert once!", "with a snapshot, faces blurred"] ];
+const ST_X = i => 80 + i * 188;
+$("stations").innerHTML = STATIONS.map((s, i) => `<div class="station" id="st${i}" style="left:${ST_X(i)}px"><div class="em">${s[0]}</div><div class="nm">${s[1]}</div></div>`).join("");
+const COLORS = ["#ffc93c", "#ff8a3d", "#ef476f", "#10b981", "#3a86ff", "#8b5cf6", "#14b8a6"];
+let conf = "";
+for (let i = 0; i < 70; i++) conf += `<div class="confetti" id="cf${i}" style="background:${COLORS[i % COLORS.length]}"></div>`;
+$("confetti").innerHTML = conf;
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// ---------- generic per-element animation ----------
+function animGeneric(scene, lt) {
+  scene.querySelectorAll("[data-pop]").forEach(el => {
+    const p = prog(lt, parseFloat(el.dataset.pop), 0.5);
+    el.style.opacity = p > 0 ? Math.min(1, p * 3) : 0;
+    el.style.transform = `scale(${back(p)})`;
+  });
+  scene.querySelectorAll("[data-slide]").forEach(el => {
+    const [dx, dy] = el.dataset.slide.split(",").map(Number);
+    const p = easeOut(prog(lt, parseFloat(el.dataset.t || 0), 0.55));
+    el.style.opacity = p;
+    el.style.transform = `translate(${dx * (1 - p)}px,${dy * (1 - p)}px)`;
+  });
+}
+
+// ---------- per scene ----------
+const SPECIAL = {
+  s1(lt) {
+    const p = prog(lt, 0.1, 1.0);
+    const hat = $("s1hat");
+    hat.style.transform = `translateY(${(1 - bounce(p)) * -320}px) rotate(${Math.sin(lt * 2) * 4}deg)`;
+  },
+  s2(lt) {
+    $("zz").style.opacity = prog(lt, 2.0, 0.4);
+    $("zz").style.transform = `rotate(-6deg) translateY(${Math.sin(lt * 3) * 6}px)`;
+    // camera 5 flashes red (missed violation), officer looks elsewhere
+    const w = document.querySelectorAll("#tiles .warn")[4];
+    const on = lt > 4.0 ? (Math.floor(lt * 4) % 2 === 0 ? 1 : 0.25) : 0;
+    w.style.opacity = on;
+    document.querySelectorAll("#tiles .rec").forEach(r => r.style.opacity = Math.floor(lt * 2) % 2 ? 1 : .3);
+    if (lt > 4.0) document.querySelectorAll("#tiles .em")[4].textContent = "🙅";
+    else document.querySelectorAll("#tiles .em")[4].textContent = "🚧";
+  },
+  s3(lt) {
+    BOXES.forEach((b, i) => {
+      const p = prog(lt, b[6], 0.5);
+      const g = $("bx" + i);
+      g.setAttribute("opacity", p > 0 ? 1 : 0);
+      g.querySelector("rect").setAttribute("stroke-dashoffset", 1000 * (1 - easeOut(p)));
+    });
+  },
+  s4(lt) {
+    const T0 = 2.4, STEP = 1.9; // card reaches station i at T0 + i*STEP
+    let x, active = -1;
+    const pos = (lt - T0) / STEP;
+    const i0 = Math.floor(pos), f = pos - i0;
+    if (pos < 0) x = lerp(-140, ST_X(0) + 20, easeOut(clamp(lt / T0)));
+    else if (i0 >= STATIONS.length - 1) { x = ST_X(STATIONS.length - 1) + 20; active = STATIONS.length - 1; }
+    else { const move = clamp((f - 0.55) / 0.45); x = lerp(ST_X(i0) + 20, ST_X(i0 + 1) + 20, easeInOut(move)); active = i0; }
+    const card = $("frameCard");
+    card.style.left = x + "px";
+    card.style.transform = `translateY(${-Math.abs(Math.sin(lt * 6)) * 6}px) rotate(${Math.sin(lt * 5) * 2}deg)`;
+    $("belt").style.backgroundPosition = `${lt * 60}px 0`;
+    STATIONS.forEach((s, i) => {
+      const st = $("st" + i);
+      const p = prog(lt, 0.4 + i * 0.12, 0.5);
+      st.style.opacity = p > 0 ? 1 : 0;
+      const lit = i === active, done = i < active;
+      st.style.transform = `scale(${back(p) * (lit ? 1.12 : 1)}) translateY(${lit ? -8 : 0}px)`;
+      st.style.background = lit ? "#ffe08a" : done ? "#e9fbf3" : "#fff";
+      st.style.borderColor = lit ? "#ff8a3d" : done ? "#10b981" : "#24324a";
+    });
+    const cap = $("cap4");
+    if (active >= 0) {
+      const local = (pos - active);
+      const s = STATIONS[active];
+      cap.innerHTML = `${s[0]} ${s[2]}<small>${s[3]}</small>`;
+      const pp = active === STATIONS.length - 1 ? 1 : clamp(local / 0.15) * clamp((1 - local) / 0.15 + 0.4);
+      cap.style.opacity = clamp(local / 0.15);
+      cap.style.transform = `translateY(${(1 - clamp(local / 0.15)) * 16}px)`;
+    } else { cap.style.opacity = 0; }
+    if (active === STATIONS.length - 1) {
+      const ring = Math.sin(lt * 30) * 12 * Math.max(0, 1 - (lt - (T0 + 5 * STEP)) / 1.5);
+      $("st5").querySelector(".em").style.transform = `rotate(${ring}deg)`;
+    } else $("st5").querySelector(".em").style.transform = "";
+  },
+  s5(lt) {
+    // helmet 1 flies to head
+    const p1 = easeOut(prog(lt, 2.2, 1.0));
+    const h1 = $("hel1");
+    h1.style.opacity = lt > 2.0 ? 1 : 0;
+    h1.style.left = lerp(1100, 258, p1) + "px"; h1.style.top = lerp(160, 173, p1) - Math.sin(p1 * Math.PI) * 90 + "px";
+    h1.style.transform = `rotate(${(1 - p1) * 300}deg)`;
+    $("v1").style.opacity = prog(lt, 3.3, 0.3); $("v1").style.transform = `scale(${back(prog(lt, 3.3, 0.5))})`;
+    $("headBand").style.background = lt > 3.2 && lt < 4.2 ? "rgba(16,185,129,.45)" : "rgba(255,201,60,.35)";
+    // helmet 2 held low = not worn
+    const p2 = easeOut(prog(lt, 4.4, 1.0));
+    const h2 = $("hel2");
+    h2.style.opacity = lt > 4.2 ? 1 : 0;
+    h2.style.left = lerp(1100, 360, p2) + "px"; h2.style.top = lerp(620, 465, p2) + "px";
+    h2.style.transform = `rotate(${(1 - p2) * -200 + Math.sin(lt * 4) * 8 * p2}deg)`;
+    $("v2").style.opacity = prog(lt, 5.6, 0.3); $("v2").style.transform = `scale(${back(prog(lt, 5.6, 0.5))})`;
+    $("torsoBand").style.outline = lt > 5.5 && lt < 6.5 ? "5px solid #ef476f" : "none";
+  },
+  s6(lt) {
+    const tt = clamp(lt - 2.4, 0, 3.0);
+    const p = tt / 3;
+    $("ring").setAttribute("stroke-dashoffset", 389.6 * (1 - p));
+    $("ringTxt").textContent = tt.toFixed(1) + " s";
+    $("ring").setAttribute("stroke", p >= 1 ? "#10b981" : "#ef476f");
+    $("frames").textContent = Math.floor(clamp(lt - 2.4, 0, 6.6) * 30);
+    $("alerts").textContent = lt >= 5.5 ? 1 : 0;
+    const b = $("bell");
+    const bp = prog(lt, 5.5, 0.5);
+    b.style.opacity = bp > 0 ? 1 : 0;
+    b.style.transform = `scale(${back(bp)}) rotate(${Math.sin(lt * 28) * 18 * Math.max(0, 1 - (lt - 5.5) / 1.6)}deg)`;
+  },
+  s7(lt) {
+    const g = k => easeOut(prog(lt, k, 1.4));
+    const set = (id, frac, txt, p) => { $(id).style.width = (frac * p * 100) + "%"; $(id + "t").textContent = p > 0.05 ? txt : ""; };
+    set("b1", 0.830, "0.830", g(1.4)); set("b2", 0.891, "0.891", g(1.6));
+    set("b3", 110 / 800, "110 ms", g(2.8)); set("b4", 761 / 800, "761 ms 🐢", g(3.0));
+    $("b3t").style.right = "auto"; $("b3t").style.left = (110 / 800 * 100 + 2) + "%";
+  },
+  s8(lt) {
+    const i = clamp(Math.floor(lt * 30) + 1, 1, 360);
+    const src = "clip/f" + String(i).padStart(3, "0") + ".jpg";
+    if (!$("clip").src.endsWith(src)) $("clip").src = src;
+  },
+  s9(lt) {
+    const p = easeOut(prog(lt, 0.4, 0.8));
+    $("dash").style.opacity = p;
+    $("dash").style.transform = `translateY(${(1 - p) * 80}px) rotate(${(1 - p) * 3}deg)`;
+    // cursor glides to the Run button: image 2160 wide shown 880 => Run at (606,691) -> (247,281)
+    const cp = easeInOut(prog(lt, 3.8, 1.3));
+    const c = $("cursor");
+    c.style.opacity = lt > 1.4 ? 1 : 0;
+    const cx = lerp(1150, 360 + 219 - 14, cp), cy = lerp(650, 185 + 250 - 4, cp);
+    const click = lt > 5.2 && lt < 5.45 ? 0.8 : 1;
+    c.style.left = cx + "px"; c.style.top = cy + "px"; c.style.transform = `scale(${click})`;
+    // after click, zoom on the results
+    const z = easeInOut(prog(lt, 5.9, 1.3));
+    $("dash").querySelector("img").style.transform = `scale(${1 + z * 0.55}) translate(${-z * 4}%, ${-z * 24}%)`;
+    $("dash").querySelector("img").style.transformOrigin = "60% 60%";
+    c.style.opacity = lt > 3.6 && lt < 6.0 ? 1 : 0;
+  },
+  s10(lt) {
+    for (let i = 0; i < 70; i++) {
+      const el = $("cf" + i);
+      const st = 0.4 + rnd(i) * 1.5, life = lt - st;
+      if (life < 0) { el.style.opacity = 0; continue; }
+      const x0 = rnd(i + 100) * 1280, vx = (rnd(i + 200) - .5) * 160;
+      const y = -30 + life * (180 + rnd(i + 300) * 160) + life * life * 40;
+      el.style.opacity = 1;
+      el.style.left = (x0 + vx * life + Math.sin(life * 4 + i) * 20) + "px";
+      el.style.top = y + "px";
+      el.style.transform = `rotate(${life * (200 + rnd(i + 400) * 400)}deg)`;
+    }
+  },
+};
+
+// ---------- crane progress ----------
+function crane(t) {
+  let idx = 0; SCENES.forEach((s, i) => { if (t >= s.a) idx = i; });
+  const s = SCENES[idx];
+  const p = easeOut(prog(t, s.a, 0.8));
+  const prevX = idx > 0 ? (idx - 1) / (SCENES.length - 1) : 0, nowX = idx / (SCENES.length - 1);
+  const x = lerp(prevX, nowX, p);
+  const hook = $("hook");
+  hook.style.left = `calc(40px + (100% - 80px) * ${x})`;
+  $("hookTag").textContent = s.tag;
+  const sw = Math.sin((t - s.a) * 8) * 14 * Math.max(0, 1 - (t - s.a) / 1.2);
+  $("hookTag").style.transform = `translateX(-50%) rotate(${sw}deg)`;
+  document.querySelectorAll("#rail i").forEach((d, i) => d.classList.toggle("done", i <= idx));
+}
+
+// ---------- main render ----------
+window.render = async function (t) {
+  for (const s of SCENES) {
+    const el = $(s.id);
+    if (t < s.a || t >= s.b + (s.id === "s10" ? 99 : 0)) { el.style.opacity = 0; el.style.visibility = "hidden"; continue; }
+    el.style.visibility = "visible";
+    const lt = t - s.a;
+    const e = easeOut(prog(lt, 0, 0.5));
+    const x = s.id === "s10" ? 0 : easeInOut(prog(t, s.b - 0.45, 0.45));
+    el.style.opacity = Math.min(e, 1 - x);
+    el.style.transform = `translateX(${(1 - e) * 70 - x * 90}px)`;
+    animGeneric(el, lt);
+    if (SPECIAL[s.id]) SPECIAL[s.id](lt);
+  }
+  crane(t);
+  // wait for images to be ready
+  const imgs = [...document.images].filter(i => i.offsetParent !== null || i.closest(".scene")?.style.visibility === "visible");
+  await Promise.all(imgs.map(i => i.complete && i.naturalWidth ? Promise.resolve() : (i.decode ? i.decode().catch(() => {}) : Promise.resolve())));
+  return true;
+};
+window.DURATION = DURATION;
+
+// preview mode: open the page normally to watch it play
+if (!location.search.includes("render")) {
+  const t0 = performance.now();
+  const loop = () => { const t = ((performance.now() - t0) / 1000) % DURATION; window.render(t); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

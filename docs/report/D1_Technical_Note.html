@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PPE Compliance Monitoring: Deliverable 1 Technical Note</title>
+<style>
+  @page { size: A4; margin: 11mm 13mm 11mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 8.8pt; line-height: 1.28; color: #191919; margin: 0; }
+  .cols { columns: 2; column-gap: 6mm; }
+  .cols li li { break-inside: avoid; }
+  h1 { font-size: 16pt; margin: 0 0 1mm; }
+  .sub { color: #555; font-size: 9pt; margin-bottom: 3mm; border-bottom: 1.5px solid #257de0; padding-bottom: 2mm; }
+  h2 { font-size: 11pt; color: #1a5fae; margin: 2.6mm 0 1mm; break-after: avoid; }
+  h3 { font-size: 10pt; margin: 2mm 0 0.8mm; break-after: avoid; }
+  p { margin: 0 0 1.6mm; }
+  ul { margin: 0 0 1.6mm; padding-left: 5mm; }
+  li { margin: 0 0 0.6mm; }
+  table { border-collapse: collapse; width: 100%; margin: 1mm 0 2mm; font-size: 8.6pt; break-inside: avoid; }
+  table.err { break-inside: auto; } table.err tr { break-inside: avoid; } table.err td:nth-child(2) { width: 42%; }
+  th, td { border: 1px solid #cfd6de; padding: 0.8mm 1.6mm; text-align: left; vertical-align: top; }
+  th { background: #eef3f9; font-weight: 600; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .best { font-weight: 700; }
+  figure { margin: 1.5mm 0 2.5mm; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.2pt; color: #555; margin-top: 0.8mm; text-align: left; }
+  .two { display: flex; gap: 4mm; align-items: flex-start; }
+  .two > * { flex: 1; }
+  .note { background: #fff6e8; border-left: 3px solid #f2a600; padding: 1.5mm 2.5mm; margin: 1.5mm 0 2mm; font-size: 9pt; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: #f2f4f7; padding: 0 0.6mm; }
+  .small { font-size: 8.4pt; color: #444; }
+</style>
+</head>
+<body>
+
+<h1>Real-Time Vision-Based PPE Compliance Monitoring</h1>
+<div class="sub">Deliverable 1 technical note: dataset, detector comparison, pipeline design and error analysis &middot; 17 December 2026 &middot;
+code, results and figures in the project repository (<code>PPE-Compliance-Monitoring/</code>). All numbers are from recorded runs.</div>
+
+<h2>1. Summary</h2>
+<ul>
+  <li><b>Dataset:</b> Construction Site Safety (Roboflow, CC BY 4.0), mapped to 5 classes. Roboflow's training images
+  turned out to be 4-photo mosaics, so the first random split leaked. The final split uses Roboflow's 196 clean photos
+  as the held-out test set.</li>
+  <li><b>Detectors</b> (COCO pre-trained, fine-tuned on a Colab T4):
+    <ul>
+      <li>RT-DETR-L is more accurate: mAP@0.5:0.95 0.570 vs 0.506, and no_helmet recall 0.746 vs 0.618 at 85% precision.</li>
+      <li>YOLO11s is about 7x faster on a laptop CPU (110 vs 761 ms per frame).</li>
+      <li>Choice: <b>YOLO11s for CPU-only deployment</b>, <b>RT-DETR-L when a GPU is available</b>.</li>
+    </ul></li>
+  <li><b>Pipeline</b> (runs locally): detection &rarr; box-overlap association &rarr; ByteTrack &rarr; 15-frame smoothing
+  &rarr; polygon zones &rarr; 3 s timer &rarr; one alert per worker per event, with face-blurred evidence snapshots.
+  It ran on 4 test videos at 5.3&ndash;6.4 FPS on a laptop CPU at 640 px.</li>
+  <li><b>Targets not met yet:</b>
+    <ul>
+      <li>Recall targets: person &ge; 0.90 and no_helmet &ge; 0.85.</li>
+      <li>Tracking metrics (MOTA / IDF1) are not measured.</li>
+      <li>The 102 local frames are pre-labelled but not yet checked by a person.</li>
+    </ul></li>
+</ul>
+
+<h2>2. Dataset</h2>
+<p><b>Source.</b> Roboflow Universe Projects, <i>Construction Site Safety</i> (CC BY 4.0), downloaded from the Kaggle mirror
+<code>snehilsanyal/construction-site-safety-image-dataset-roboflow</code> (YOLO format). Why this dataset: it is the only common
+public PPE set we found that labels <i>both</i> missing items as boxes (<code>NO-Hardhat</code>, <code>NO-Safety Vest</code>).
+<b>Mapping:</b>
+<ul>
+  <li>Person &rarr; person, Hardhat &rarr; helmet, NO-Hardhat &rarr; no_helmet, Safety Vest &rarr; vest, NO-Safety Vest &rarr; no_vest.</li>
+  <li>Dropped: Mask, NO-Mask, Safety Cone, machinery and vehicle.</li>
+</ul></p>
+<p><b>Quality checks.</b> 2,801 labelled images, from only 700 original photos. 24 images had no label file (skipped);
+122 contain none of our classes (kept as background); 2 tiny boxes and 1 duplicate box were removed; there were no
+out-of-image boxes and no polygon labels.</p>
+
+<div class="two">
+<div>
+<p><b>Leak-free split (the main data finding).</b> Roboflow's <i>train</i> export is made of augmented mosaics: 4 photos in a
+2&times;2 grid with black cut-out squares (Fig. 1). One photo can sit inside several mosaics under different file names, so
+neither file names nor image hashes reveal the overlap.</p>
+<ul>
+  <li>Our first split (v1, random by group) put 385 mosaics into the test set, so its scores were too optimistic. For
+  example, YOLO11s no_helmet recall was 0.699 on v1 against 0.608 on clean photos.</li>
+  <li><b>Split v2:</b> test = Roboflow's 196 <i>valid + test</i> images, which are clean photos split off before augmentation.</li>
+  <li>40 mosaics that were near-copies of test photos (dHash) were dropped.</li>
+  <li>The remaining mosaics were split by group into train and val (15%). We chose the best of 300 random shuffles:
+  every class's val share is within 0.3 points of 15%.</li>
+</ul>
+</div>
+<figure style="flex:0 0 37%">
+<img src="figures/fig_mosaics.jpg" alt="Two training images that are mosaics of four photos with black cut-out squares">
+<figcaption>Fig. 1. Two Roboflow training images, each a 2&times;2 mosaic of four photos with black cut-outs, shown with
+our 5-class boxes.</figcaption>
+</figure>
+</div>
+
+<table>
+<tr><th>Split v2</th><th class="n">Images</th><th class="n">person</th><th class="n">helmet</th><th class="n">no_helmet</th><th class="n">vest</th><th class="n">no_vest</th></tr>
+<tr><td>train (mosaics)</td><td class="n">2,180</td><td class="n">7,984</td><td class="n">2,626</td><td class="n">1,944</td><td class="n">2,531</td><td class="n">3,315</td></tr>
+<tr><td>val (mosaics)</td><td class="n">385</td><td class="n">1,412</td><td class="n">459</td><td class="n">336</td><td class="n">455</td><td class="n">589</td></tr>
+<tr><td>test (clean photos)</td><td class="n">196</td><td class="n">340</td><td class="n">189</td><td class="n">110</td><td class="n">102</td><td class="n">196</td></tr>
+</table>
+
+<p><b>Class imbalance.</b>
+<ul class="cols">
+  <li>By image, the PPE classes are fairly balanced: each appears in 50&ndash;72% of training images, and person in 97%.</li>
+  <li>By box, person is about 4&times; no_helmet. That is natural: each person has at most one helmet-status box.</li>
+  <li>We applied repeat-factor sampling (Gupta et al., 2019; threshold 0.3). Every class was already above the threshold,
+  so all repeat factors were 1.0 and no image was repeated.</li>
+  <li>Augmentation: Roboflow's mosaics plus the Ultralytics defaults (mosaic, HSV, flip, scale).</li>
+  <li>To favour recall, the operating threshold is chosen per model at a fixed precision (section 3) rather than at a
+  fixed confidence.</li>
+</ul></p>
+<p><b>Local subset.</b>
+<ul>
+  <li>102 frames from 14 free Pexels construction videos (recreated scenes, as the user chose): 1 frame every 1.2 s,
+  near-duplicates skipped.</li>
+  <li>Pre-labelled with RT-DETR-L at confidence 0.45. Boxes: person 197, helmet 152, no_helmet 1, vest 109, no_vest 57.</li>
+  <li><b>Status: the labels still need checking and correcting by a person</b> (CVAT YOLO 1.1 zip prepared). Orange vests
+  are often missed, and the clips contain almost no no_helmet cases.</li>
+</ul></p>
+
+<h2>3. Detector comparison</h2>
+<p><b>Setup.</b>
+<ul>
+  <li>YOLO11s (one-stage CNN): 60 epochs, batch 16, 0.69 h of training.</li>
+  <li>RT-DETR-L (transformer): 30 epochs, batch 8, 1.29 h.</li>
+  <li>Both: 640 px, COCO pre-trained weights (Ultralytics 8.4.244), split v2, evaluated on the same 196 test photos.</li>
+</ul>
+"Recall at P &ge; 0.85" means each model's confidence threshold is set so that 85% of its boxes are correct. This is
+fairer than one shared threshold, because RT-DETR returns many more low-confidence boxes.</p>
+
+<table>
+<tr><th>Test set (196 photos)</th><th class="n">YOLO11s</th><th class="n">RT-DETR-L</th></tr>
+<tr><td>Parameters</td><td class="n">9.4 M</td><td class="n">32.8 M</td></tr>
+<tr><td>mAP@0.5 / mAP@0.5:0.95</td><td class="n">0.830 / 0.506</td><td class="n best">0.891 / 0.570</td></tr>
+<tr><td>Recall at P &ge; 0.85: person / helmet / <b>no_helmet</b> / vest / no_vest</td><td class="n">0.803 / 0.878 / <b>0.618</b> / 0.892 / 0.796</td><td class="n best">0.876 / 0.947 / 0.746 / 0.931 / 0.842</td></tr>
+<tr><td>Recall at Ultralytics max-F1: person / no_helmet</td><td class="n">0.798 / 0.608</td><td class="n best">0.856 / 0.700</td></tr>
+<tr><td>Speed, Colab T4, batch 1, full predict: fp32 / fp16</td><td class="n best">77.1 / 69.8 FPS</td><td class="n">22.0 / 32.0 FPS</td></tr>
+<tr><td>Speed, laptop CPU (Ryzen 5 7430U), 640 px</td><td class="n best">110 ms (9.1 FPS)</td><td class="n">761 ms (1.3 FPS)</td></tr>
+<tr><td>Full local pipeline, scaffold video, end to end</td><td class="n best">6.42 FPS</td><td class="n">1.19 FPS</td></tr>
+</table>
+
+<div class="two">
+<div>
+<p><b>Trade-off and choice.</b>
+<ul>
+  <li>RT-DETR-L is better on every class. At the same precision it finds 12.8 points more no_helmet boxes. It also copes
+  with crowds: only 23 test images had a missed person or no_helmet box, at most one per image. YOLO11s missed up to 16
+  in one image.</li>
+  <li>YOLO11s is 2.4&ndash;3.5&times; faster on the T4 and ~7&times; faster on the laptop CPU, where RT-DETR (1.3 FPS)
+  cannot run the pipeline in real time.</li>
+  <li><b>Deployment choice:</b> YOLO11s for the target CPU-only local box; RT-DETR-L if a GPU is available
+  (32 FPS fp16 covers one 25 FPS stream).</li>
+  <li><b>Neither model meets the guide's reference targets</b> (person &ge; 0.90, no_helmet &ge; 0.85). With only 110
+  no_helmet test boxes, one box moves recall by 0.9 points.</li>
+</ul></p>
+<p><b>Epochs.</b>
+<ul>
+  <li>The best validation epoch was the last or second-to-last in every run (Fig. 2).</li>
+  <li>YOLO11s gained only +0.010 mAP@0.5:0.95 over its last 5 epochs. RT-DETR-L gained +0.051 over its last 10, so it
+  is under-trained at 30 epochs.</li>
+  <li>Part of the late gain comes from the schedule itself: the learning rate decays and mosaic augmentation is switched
+  off for the last 10 epochs.</li>
+  <li>A 60-epoch RT-DETR run (an estimated ~2.6 h on a T4) is the next experiment.</li>
+</ul></p>
+</div>
+<figure style="flex:0 0 44%">
+<img src="figures/fig_curves.png" alt="Validation mAP@0.5:0.95 per epoch for both detectors">
+<figcaption>Fig. 2. Validation mAP@0.5:0.95 per epoch (split v2). Both curves are still rising at the end, RT-DETR-L
+most clearly.</figcaption>
+</figure>
+</div>
+
+<h2>4. Selected pipeline design</h2>
+<ul class="cols">
+  <li><b>Detection.</b> One detector finds all 5 classes in each frame. Person boxes are kept from confidence 0.10, so
+  ByteTrack can use low-score boxes; PPE boxes are kept from 0.25.</li>
+  <li><b>PPE-to-person association</b> (box-overlap rule):
+    <ul>
+      <li>An item belongs to a person when &ge; 50% of the item box lies inside the person box. For helmets, the person box
+      is extended 15% upwards.</li>
+      <li>The item's centre must also fall in the right band: helmet in the top 40% of the person box, vest in 10&ndash;85% of the height.</li>
+      <li>Score = containment &times; how centred the item is. Matching is greedy, best score first, with one head item and
+      one torso item per person.</li>
+      <li>Close workers: the band and centredness terms usually pick the right person. The rule fails when one worker is
+      mostly hidden behind another; pose keypoints are the planned alternative.</li>
+    </ul></li>
+  <li><b>Tracking.</b> ByteTrack (Ultralytics implementation) on person boxes, with a track buffer of 50 frames for lost tracks. Track
+  boxes are written in MOTChallenge format (<code>tracks_mot.txt</code>) for later MOTA / IDF1 scoring.</li>
+  <li><b>Smoothing.</b> Majority vote over each worker's last 15 frames:
+    <ul>
+      <li>&ge; 60% "missing" frames &rarr; violation; &le; 40% &rarr; compliant; in between, the previous state is kept
+      (hysteresis).</li>
+      <li>No helmet or vest box at all means "unknown", not a violation, so a head out of view does not raise alerts.</li>
+    </ul></li>
+  <li><b>Zones and timer.</b>
+    <ul>
+      <li>Polygon danger zones are stored in normalised JSON. A worker is in a zone when the bottom centre of their box
+      (the feet) is inside the polygon.</li>
+      <li>The timer starts when a smoothed violation is inside a zone; gaps under 1 s do not reset it.</li>
+      <li><b>One alert at 3 s</b> (configurable). The event ends after 1 s compliant or outside the zone, or 2 s without a
+      track, and a later violation counts as a new event.</li>
+    </ul></li>
+  <li><b>Alert record.</b> Worker ID, zone ID, missing item(s), start and alert time, frame, box, and an evidence
+  snapshot. Saved as JSONL and CSV.</li>
+  <li><b>Privacy.</b> Snapshots always blur the top 25% of every person box and every helmet / no_helmet box
+  (<code>--blur-video</code> also blurs the demo video).</li>
+  <li><b>Tests.</b> 9 unit tests for association, smoothing, timer and zones; all pass.</li>
+</ul>
+
+<h2>5. Results on local videos (laptop CPU, YOLO11s v2)</h2>
+<p>Three Pexels clips. They have no ground-truth labels, so the alerts were checked by eye on the snapshots, and no
+false-alarm rate per hour is claimed. The demo videos with track IDs and alerts are
+<code>outputs/&lt;run&gt;/annotated.mp4</code>.</p>
+<table>
+<tr><th>Clip (Pexels id)</th><th class="n">imgsz</th><th class="n">FPS end to end</th><th class="n">Detect ms (p95)</th><th class="n">Track + assoc ms</th><th class="n">Peak memory</th><th class="n">Events / alerts</th><th>Alerts checked by eye</th></tr>
+<tr><td>5434220 corridor, 1080p</td><td class="n">640</td><td class="n">5.55</td><td class="n">122.8 (138.4)</td><td class="n">1.4</td><td class="n">566 MB</td><td class="n">0 / 0</td><td>correct (2 workers, full PPE)</td></tr>
+<tr><td>12098511 scaffold, 720p</td><td class="n">640</td><td class="n">6.42</td><td class="n">132.8 (145.0)</td><td class="n">5.1</td><td class="n">606 MB</td><td class="n">7 / 3</td><td>3 false "no vest" (orange vests)</td></tr>
+<tr><td>7448386 high view, 1080p</td><td class="n">640</td><td class="n">5.27</td><td class="n">126.4 (139.6)</td><td class="n">3.5</td><td class="n">574 MB</td><td class="n">1 / 0</td><td>most workers too small to detect</td></tr>
+<tr><td>7448386 high view, 1080p</td><td class="n">1280</td><td class="n">1.88</td><td class="n">460.3 (497.5)</td><td class="n">6.3</td><td class="n">767 MB</td><td class="n">23 / 2</td><td>both look real (no hi-vis)</td></tr>
+</table>
+<ul>
+  <li>Detection takes 67&ndash;87% of the frame time; writing the annotated video costs another 16&ndash;61 ms.</li>
+  <li>The timer and smoothing work as intended: of 23 events on the high-view clip, 21 ended before 3 s and raised no alert.</li>
+  <li>One alert per event also holds. In the RT-DETR run on the scaffold clip, worker 3 got a second alert only after a
+  new event started at 8.5 s.</li>
+  <li>The guide's Deliverable 2 target (&ge; 10 FPS on a laptop CPU for 1080p) is not met yet. Planned: ONNX / OpenVINO,
+  INT8, and skipping video writing.</li>
+</ul>
+<div class="two">
+<figure><img src="figures/fig_video_7448386.jpg" alt="Annotated high-view frame with worker IDs and an alert">
+<figcaption>Fig. 3. High-view clip at 1280 px, t = 3.3 s. Each label shows the track ID and the smoothed state, H = helmet and
+V = vest (o = ok, m = missing, u = unknown). Red = violation, with the timer and ALERT. Orange = zones. Faces blurred.</figcaption></figure>
+<figure><img src="figures/fig_video_12098511.jpg" alt="Annotated scaffold frame with false no-vest alerts">
+<figcaption>Fig. 4. Scaffold clip: orange mesh vests under harness straps are read as no_vest, which causes false alerts
+(error case 5).</figcaption></figure>
+</div>
+
+<h2>6. Error analysis</h2>
+<table class="err">
+<tr><th>#</th><th>Failure (example)</th><th>Likely cause</th><th>Practical fix</th></tr>
+<tr><td>1</td><td>Small, far-away people missed: street test image, YOLO missed 16 boxes (Fig. 5a); high-view video, 14 person boxes at 640 px vs 36 at 1280 px over 3 frames</td><td>Small objects; 640 px input loses detail</td><td>Larger input or tiling for high cameras; RT-DETR (0 misses on 5a); INT8 to afford it</td></tr>
+<tr><td>2</td><td>Dense crowd seen from above: 11 boxes missed (5b)</td><td>Occlusion and overlapping boxes; NMS suppresses neighbours</td><td>RT-DETR (no NMS); more top-down crowd images</td></tr>
+<tr><td>3</td><td>Cut-off person, only legs visible (5c)</td><td>Truncation at the image edge; box IoU &lt; 0.5</td><td>Train with truncated people; in the pipeline, ignore persons touching the border</td></tr>
+<tr><td>4</td><td>Head cut by the top edge: tiny no_helmet box missed (5d)</td><td>Truncated, very small head</td><td>Keep "unknown" (no false alert); mount cameras to show full bodies; head-crop second pass</td></tr>
+<tr><td>5</td><td>Orange mesh vests under harness straps read as no_vest: 3 false alerts with YOLO and 3 with RT-DETR (Fig. 4)</td><td>Look-alike / domain shift: training vests are mostly lime or yellow without harnesses</td><td>Correct and add the local frames; more vest colours; per-site fine-tuning</td></tr>
+<tr><td>6</td><td>Non-construction images in the data (pet photo, street, mask datasets) with inconsistent labels</td><td>Mixed sources inside the public dataset</td><td>Filter or down-weight off-domain images; add SH17 (more heads without helmets)</td></tr>
+</table>
+<figure style="width:62%; margin-left:auto; margin-right:auto">
+<img src="figures/fig_failures.jpg" alt="Four test images with missed detections">
+<figcaption>Fig. 5. YOLO11s failure cases on the test set (green = ground truth, red = prediction).</figcaption>
+</figure>
+
+<h2>7. Not done yet and next steps</h2>
+<ul class="cols">
+  <li><b>Recall targets not met:</b> person 0.876 / no_helmet 0.746 (RT-DETR) and 0.803 / 0.618 (YOLO11s) at
+  P &ge; 0.85, against 0.90 / 0.85. Next:
+    <ul>
+      <li>a longer RT-DETR run;</li>
+      <li>more no_helmet data (SH17 head boxes, CC BY-NC-SA);</li>
+      <li>corrected local frames.</li>
+    </ul></li>
+  <li><b>Local labelled subset:</b> 102 frames are pre-labelled but not yet checked or corrected by a person.</li>
+  <li><b>Tracking:</b> MOTA, IDF1 and ID switches are <i>not measured</i>. This needs one clip with hand-labelled
+  person tracks; the scoring script (<code>tools/eval_tracking.py</code>) is ready.</li>
+  <li><b>Speed:</b> 5.3&ndash;6.4 FPS end to end on a laptop CPU, short of the 10 FPS target. ONNX Runtime was slower
+  than PyTorch so far (5.8 vs 8.1 FPS detector-only); thread settings, OpenVINO and INT8 are Deliverable 2.</li>
+  <li><b>False-alarm rate per hour:</b> needs labelled footage, so it is not reported.</li>
+</ul>
+<p class="small">References: Roboflow Universe Projects, Construction Site Safety dataset, CC BY 4.0
+(universe.roboflow.com/roboflow-universe-projects/construction-site-safety). Gupta, A., Doll&aacute;r, P., &amp; Girshick, R. (2019).
+LVIS: A dataset for large vocabulary instance segmentation. CVPR. Ultralytics YOLO11 and RT-DETR (Ultralytics 8.4). Zhang, Y. et al. (2022).
+ByteTrack: Multi-object tracking by associating every detection box. ECCV.</p>
+
+</body>
+</html>

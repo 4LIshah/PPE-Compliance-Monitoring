@@ -1,0 +1,29 @@
+{
+ "variant": "pt416",
+ "weights": "yolo11s_v2_best.pt",
+ "imgsz": 416,
+ "test_images": 196,
+ "mAP50": 0.7969,
+ "mAP50_95": 0.4642,
+ "recall_maxF1": {
+  "person": 0.7367,
+  "helmet": 0.7977,
+  "no_helmet": 0.5727,
+  "vest": 0.7941,
+  "no_vest": 0.732
+ },
+ "recall_at_P085": {
+  "person": 0.7618,
+  "helmet": 0.836,
+  "no_helmet": 0.5727,
+  "vest": 0.8725,
+  "no_vest": 0.7704
+ },
+ "gt_boxes": {
+  "person": 340,
+  "helmet": 189,
+  "no_helmet": 110,
+  "vest": 102,
+  "no_vest": 196
+ }
+}

@@ -1,0 +1,524 @@
+{
+ "prep": {
+  "dataset": "snehilsanyal/construction-site-safety-image-dataset-roboflow",
+  "licence": "CC BY 4.0 (Roboflow Universe Projects, Construction Site Safety)",
+  "source_names": [
+   "Hardhat",
+   "Mask",
+   "NO-Hardhat",
+   "NO-Mask",
+   "NO-Safety Vest",
+   "Person",
+   "Safety Cone",
+   "Safety Vest",
+   "machinery",
+   "vehicle"
+  ],
+  "mapping": {
+   "person": "person",
+   "hardhat": "helmet",
+   "no-hardhat": "no_helmet",
+   "safety vest": "vest",
+   "no-safety vest": "no_vest"
+  },
+  "quality": {
+   "images_with_no_target_class": 122,
+   "tiny_boxes_dropped": 2,
+   "duplicate_boxes_dropped": 1,
+   "images_without_label_file": 24
+  },
+  "source_label_counts": {
+   "Hardhat": 3334,
+   "NO-Mask": 3250,
+   "NO-Safety Vest": 4158,
+   "Person": 9872,
+   "Safety Cone": 3502,
+   "vehicle": 1628,
+   "NO-Hardhat": 2427,
+   "Safety Vest": 3135,
+   "machinery": 5346,
+   "Mask": 1700
+  },
+  "images": 2801,
+  "originals": 700,
+  "groups": 695,
+  "largest_groups": [
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   7,
+   6,
+   6
+  ],
+  "near_duplicate_pairs": 5,
+  "split_version": "v2",
+  "split_seed": 176,
+  "val_max_class_deviation": 0.0026,
+  "train_mosaics_dropped_as_near_duplicates_of_test": 40,
+  "test_definition": "Roboflow export valid + test images (clean photos, split before augmentation); train/val = Roboflow train export (mosaic + cutout augmented), group split",
+  "splits": {
+   "train": {
+    "images": 2180,
+    "instances": {
+     "person": 7984,
+     "helmet": 2626,
+     "no_helmet": 1944,
+     "vest": 2531,
+     "no_vest": 3315
+    },
+    "images_with_class": {
+     "person": 2109,
+     "helmet": 1084,
+     "no_helmet": 1169,
+     "vest": 1099,
+     "no_vest": 1567
+    }
+   },
+   "val": {
+    "images": 385,
+    "instances": {
+     "person": 1412,
+     "helmet": 459,
+     "no_helmet": 336,
+     "vest": 455,
+     "no_vest": 589
+    },
+    "images_with_class": {
+     "person": 378,
+     "helmet": 203,
+     "no_helmet": 190,
+     "vest": 204,
+     "no_vest": 265
+    }
+   },
+   "test": {
+    "images": 196,
+    "instances": {
+     "person": 340,
+     "helmet": 189,
+     "no_helmet": 110,
+     "vest": 102,
+     "no_vest": 196
+    },
+    "images_with_class": {
+     "person": 143,
+     "helmet": 72,
+     "no_helmet": 62,
+     "vest": 50,
+     "no_vest": 92
+    }
+   }
+  },
+  "original_roboflow_split_per_split": {
+   "train": {
+    "train": 2180
+   },
+   "val": {
+    "train": 385
+   },
+   "test": {
+    "test": 82,
+    "valid": 114
+   }
+  },
+  "rfs": {
+   "image_freq_train": {
+    "person": 0.9674,
+    "helmet": 0.4972,
+    "no_helmet": 0.5362,
+    "vest": 0.5041,
+    "no_vest": 0.7188
+   },
+   "repeat_factor_per_class": {
+    "person": 1.0,
+    "helmet": 1.0,
+    "no_helmet": 1.0,
+    "vest": 1.0,
+    "no_vest": 1.0
+   },
+   "train_images_before": 2180,
+   "train_images_after": 2180,
+   "train_instances_after_rfs": {
+    "person": 7984,
+    "helmet": 2626,
+    "no_helmet": 1944,
+    "vest": 2531,
+    "no_vest": 3315
+   }
+  },
+  "env": {
+   "python": "3.13.18",
+   "torch": "2.14.1+cu130",
+   "ultralytics": "8.4.244",
+   "opencv": "4.14.0",
+   "numpy": "2.4.6",
+   "gpu": "Tesla T4"
+  }
+ },
+ "results": {
+  "yolo11s_v2": {
+   "model": "yolo11s_v2",
+   "family": "YOLO (one-stage CNN)",
+   "pretrained": "yolo11s.pt",
+   "params_M": 9.43,
+   "epochs_run": 60,
+   "train_hours": 0.69,
+   "test_mAP50": 0.8303,
+   "test_mAP50_95": 0.5063,
+   "per_class_ultralytics": {
+    "person": {
+     "P": 0.8444,
+     "R": 0.7982,
+     "AP50": 0.8511,
+     "AP50_95": 0.5339
+    },
+    "helmet": {
+     "P": 0.9347,
+     "R": 0.8307,
+     "AP50": 0.9154,
+     "AP50_95": 0.566
+    },
+    "no_helmet": {
+     "P": 0.7974,
+     "R": 0.6081,
+     "AP50": 0.6605,
+     "AP50_95": 0.3445
+    },
+    "vest": {
+     "P": 0.9254,
+     "R": 0.8627,
+     "AP50": 0.9163,
+     "AP50_95": 0.6077
+    },
+    "no_vest": {
+     "P": 0.9091,
+     "R": 0.7704,
+     "AP50": 0.8081,
+     "AP50_95": 0.4794
+    }
+   },
+   "per_class_at_conf_0.25": {
+    "person": {
+     "recall": 0.7971,
+     "precision": 0.8686,
+     "tp": 271,
+     "fn": 69,
+     "fp": 41,
+     "gt": 340
+    },
+    "helmet": {
+     "recall": 0.8413,
+     "precision": 0.9138,
+     "tp": 159,
+     "fn": 30,
+     "fp": 15,
+     "gt": 189
+    },
+    "no_helmet": {
+     "recall": 0.6273,
+     "precision": 0.8313,
+     "tp": 69,
+     "fn": 41,
+     "fp": 14,
+     "gt": 110
+    },
+    "vest": {
+     "recall": 0.8824,
+     "precision": 0.9091,
+     "tp": 90,
+     "fn": 12,
+     "fp": 9,
+     "gt": 102
+    },
+    "no_vest": {
+     "recall": 0.7755,
+     "precision": 0.8994,
+     "tp": 152,
+     "fn": 44,
+     "fp": 17,
+     "gt": 196
+    }
+   },
+   "recall_at_precision": {
+    "person": {
+     "P>=0.80": {
+      "recall": 0.8206,
+      "conf": 0.1803
+     },
+     "P>=0.85": {
+      "recall": 0.8029,
+      "conf": 0.2354
+     },
+     "P>=0.90": {
+      "recall": 0.7853,
+      "conf": 0.3396
+     }
+    },
+    "helmet": {
+     "P>=0.80": {
+      "recall": 0.8836,
+      "conf": 0.1116
+     },
+     "P>=0.85": {
+      "recall": 0.8783,
+      "conf": 0.1502
+     },
+     "P>=0.90": {
+      "recall": 0.8466,
+      "conf": 0.2438
+     }
+    },
+    "no_helmet": {
+     "P>=0.80": {
+      "recall": 0.6273,
+      "conf": 0.2872
+     },
+     "P>=0.85": {
+      "recall": 0.6182,
+      "conf": 0.3259
+     },
+     "P>=0.90": {
+      "recall": 0.5273,
+      "conf": 0.6132
+     }
+    },
+    "vest": {
+     "P>=0.80": {
+      "recall": 0.8922,
+      "conf": 0.2058
+     },
+     "P>=0.85": {
+      "recall": 0.8922,
+      "conf": 0.2058
+     },
+     "P>=0.90": {
+      "recall": 0.8922,
+      "conf": 0.2058
+     }
+    },
+    "no_vest": {
+     "P>=0.80": {
+      "recall": 0.7959,
+      "conf": 0.1349
+     },
+     "P>=0.85": {
+      "recall": 0.7959,
+      "conf": 0.1349
+     },
+     "P>=0.90": {
+      "recall": 0.7755,
+      "conf": 0.2866
+     }
+    }
+   },
+   "fps_fp32": {
+    "fps": 77.1,
+    "ms_per_image": 12.97,
+    "ultralytics_speed_ms": {
+     "preprocess": 0.86,
+     "inference": 10.0,
+     "postprocess": 0.96
+    }
+   },
+   "fps_fp16": {
+    "fps": 69.8,
+    "ms_per_image": 14.33,
+    "ultralytics_speed_ms": {
+     "preprocess": 0.86,
+     "inference": 11.29,
+     "postprocess": 0.98
+    }
+   },
+   "gpu": "Tesla T4"
+  },
+  "rtdetr_l_v2": {
+   "model": "rtdetr_l_v2",
+   "family": "RT-DETR (transformer)",
+   "pretrained": "rtdetr-l.pt",
+   "params_M": 32.82,
+   "epochs_run": 30,
+   "train_hours": 1.29,
+   "test_mAP50": 0.8906,
+   "test_mAP50_95": 0.57,
+   "per_class_ultralytics": {
+    "person": {
+     "P": 0.9333,
+     "R": 0.8559,
+     "AP50": 0.9054,
+     "AP50_95": 0.6327
+    },
+    "helmet": {
+     "P": 0.971,
+     "R": 0.9365,
+     "AP50": 0.9477,
+     "AP50_95": 0.6208
+    },
+    "no_helmet": {
+     "P": 0.8815,
+     "R": 0.7,
+     "AP50": 0.7775,
+     "AP50_95": 0.3963
+    },
+    "vest": {
+     "P": 0.9472,
+     "R": 0.9314,
+     "AP50": 0.9402,
+     "AP50_95": 0.6601
+    },
+    "no_vest": {
+     "P": 0.9184,
+     "R": 0.8037,
+     "AP50": 0.8823,
+     "AP50_95": 0.5403
+    }
+   },
+   "per_class_at_conf_0.25": {
+    "person": {
+     "recall": 0.9059,
+     "precision": 0.6681,
+     "tp": 308,
+     "fn": 32,
+     "fp": 153,
+     "gt": 340
+    },
+    "helmet": {
+     "recall": 0.9471,
+     "precision": 0.8565,
+     "tp": 179,
+     "fn": 10,
+     "fp": 30,
+     "gt": 189
+    },
+    "no_helmet": {
+     "recall": 0.7727,
+     "precision": 0.6746,
+     "tp": 85,
+     "fn": 25,
+     "fp": 41,
+     "gt": 110
+    },
+    "vest": {
+     "recall": 0.9412,
+     "precision": 0.7218,
+     "tp": 96,
+     "fn": 6,
+     "fp": 37,
+     "gt": 102
+    },
+    "no_vest": {
+     "recall": 0.8878,
+     "precision": 0.725,
+     "tp": 174,
+     "fn": 22,
+     "fp": 66,
+     "gt": 196
+    }
+   },
+   "recall_at_precision": {
+    "person": {
+     "P>=0.80": {
+      "recall": 0.8912,
+      "conf": 0.3604
+     },
+     "P>=0.85": {
+      "recall": 0.8765,
+      "conf": 0.4116
+     },
+     "P>=0.90": {
+      "recall": 0.8647,
+      "conf": 0.5284
+     }
+    },
+    "helmet": {
+     "P>=0.80": {
+      "recall": 0.9471,
+      "conf": 0.4016
+     },
+     "P>=0.85": {
+      "recall": 0.9471,
+      "conf": 0.4016
+     },
+     "P>=0.90": {
+      "recall": 0.9471,
+      "conf": 0.4016
+     }
+    },
+    "no_helmet": {
+     "P>=0.80": {
+      "recall": 0.7636,
+      "conf": 0.3936
+     },
+     "P>=0.85": {
+      "recall": 0.7455,
+      "conf": 0.5185
+     },
+     "P>=0.90": {
+      "recall": 0.7,
+      "conf": 0.6085
+     }
+    },
+    "vest": {
+     "P>=0.80": {
+      "recall": 0.9314,
+      "conf": 0.6173
+     },
+     "P>=0.85": {
+      "recall": 0.9314,
+      "conf": 0.6173
+     },
+     "P>=0.90": {
+      "recall": 0.9314,
+      "conf": 0.6173
+     }
+    },
+    "no_vest": {
+     "P>=0.80": {
+      "recall": 0.852,
+      "conf": 0.4033
+     },
+     "P>=0.85": {
+      "recall": 0.8418,
+      "conf": 0.4733
+     },
+     "P>=0.90": {
+      "recall": 0.8214,
+      "conf": 0.5495
+     }
+    }
+   },
+   "fps_fp32": {
+    "fps": 22.0,
+    "ms_per_image": 45.46,
+    "ultralytics_speed_ms": {
+     "preprocess": 0.76,
+     "inference": 42.67,
+     "postprocess": 0.47
+    }
+   },
+   "fps_fp16": {
+    "fps": 32.0,
+    "ms_per_image": 31.23,
+    "ultralytics_speed_ms": {
+     "preprocess": 0.8,
+     "inference": 28.69,
+     "postprocess": 0.43
+    }
+   },
+   "gpu": "Tesla T4"
+  }
+ },
+ "suggested": "rtdetr_l_v2",
+ "why": "no model meets both recall targets at precision >= 0.85; picked the highest no_helmet recall at that precision",
+ "env": {
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "ultralytics": "8.4.244",
+  "opencv": "4.14.0",
+  "numpy": "2.4.6",
+  "gpu": "Tesla T4"
+ }
+}

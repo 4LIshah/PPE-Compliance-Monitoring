@@ -1,0 +1,1 @@
+﻿{"zones": [{"id": "Z1_lower_deck", "normalized": true, "points": [[0.10, 0.46], [0.62, 0.42], [0.62, 1.0], [0.04, 1.0]]}, {"id": "Z2_upper_deck", "normalized": true, "points": [[0.15, 0.12], [0.62, 0.12], [0.62, 0.42], [0.10, 0.46]]}], "note": "site seen from above; the street on the right is NOT a zone"}

@@ -1,0 +1,68 @@
+{
+ "weights": "models/yolo11s_v2_best.pt",
+ "imgsz": 544,
+ "video": "samples/pexels_5434220_workers_walking.mp4",
+ "seconds_per_stream": 12,
+ "results": [
+  {
+   "streams": 1,
+   "fps_per_stream": [
+    9.42
+   ],
+   "fps_total": 9.42,
+   "detect_ms_mean": [
+    101.93
+   ],
+   "peak_mem_per_process_mb": [
+    528.5
+   ],
+   "launcher_rss_peak_mb": 11.9,
+   "system_cpu_percent_mean": 68.9,
+   "wall_s": 36.7
+  },
+  {
+   "streams": 2,
+   "fps_per_stream": [
+    5.19,
+    5.19
+   ],
+   "fps_total": 10.38,
+   "detect_ms_mean": [
+    185.89,
+    185.79
+   ],
+   "peak_mem_per_process_mb": [
+    521.3,
+    521.1
+   ],
+   "launcher_rss_peak_mb": 23.8,
+   "system_cpu_percent_mean": 93.4,
+   "wall_s": 62.6
+  },
+  {
+   "streams": 4,
+   "fps_per_stream": [
+    3.17,
+    3.17,
+    3.17,
+    3.17
+   ],
+   "fps_total": 12.68,
+   "detect_ms_mean": [
+    305.84,
+    305.81,
+    305.87,
+    305.96
+   ],
+   "peak_mem_per_process_mb": [
+    520.4,
+    518.5,
+    525.9,
+    524.6
+   ],
+   "launcher_rss_peak_mb": 47.6,
+   "system_cpu_percent_mean": 96.7,
+   "wall_s": 98.5
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+<h2>V. Model Optimisation (Deliverable 2)</h2>
+<p><b>Setup.</b> We tested every variant on the deployment laptop: an AMD Ryzen 5 7430U (6 cores / 12 threads, 11.4 GB RAM,
+Windows 11), CPU only. The Radeon iGPU was also tried through OpenVINO, but it was 2&times; slower than the CPU.</p>
+<ul>
+<li><b>Speed:</b> mean detector time (pre-processing + network + NMS) per frame, over 150 frames of a 1080p clip.
+Each variant ran in a fresh process, twice, in reversed order; Table III shows the mean of the two runs.</li>
+<li><b>Memory:</b> the peak working set minus the decoded frames.</li>
+<li><b>Accuracy:</b> the same 196 test photos as Table II.</li>
+<li><b>INT8 models:</b> both were calibrated on the 102 local Pexels frames, which are not in the test set:
+  <ul>
+  <li>ONNX Runtime [7] static QDQ quantisation, with the Detect head kept in FP32;</li>
+  <li>OpenVINO [6] NNCF post-training quantisation, through the Ultralytics exporter.</li>
+  </ul></li>
+</ul>
+<table class="wide">
+<caption>Table III<b>Optimisation of YOLO11s on the laptop CPU (speed: 1080p frames; accuracy: 196 test photos)</b></caption>
+<tr><th>Variant</th><th class="n">Size MB</th><th class="n">ms / frame</th><th class="n">Speed-up</th><th class="n">Mem. MB</th>
+<th class="n">mAP@.5 / @.5:.95</th><th class="n">Person R@P.85</th><th class="n">no_helmet R@P.85 (&Delta; pts)</th></tr>
+OPTIM_ROWS
+</table>
+<figure>
+<img src="figures/fig_f_optim.png" alt="Detector time against no_helmet recall for every variant">
+<figcaption>Fig. 4. Speed against no_helmet recall for every variant in Table III (PT = PyTorch, ORT = ONNX Runtime,
+OV = OpenVINO). The dashed line is the guide&rsquo;s 5-point limit below the 640 px baseline.</figcaption>
+</figure>
+OPTIM_TEXT
+
+<h2>VI. Local Deployment</h2>
+DEPLOY_TEXT
+<table class="wide">
+<caption>Table IV<b>Full pipeline on one 1080p stream (laptop CPU, 419 frames; times in ms, mean and p95)</b></caption>
+<tr><th>Configuration</th><th class="n">FPS</th><th class="n">Decode</th><th class="n">Detect (p95)</th><th class="n">Track + assoc.</th>
+<th class="n">Logic</th><th class="n">Draw / write</th><th class="n">Peak MB</th><th class="n">CPU</th></tr>
+E2E_ROWS
+</table>
+DEPLOY_TEXT2
+
+<h2>VII. Robustness</h2>
+ROBUST_TEXT
+<figure>
+<img src="figures/fig_f_stress.png" alt="One test photo under the three stress conditions and the fix">
+<figcaption>Fig. 5. One test photo: clean, low light, motion blur, noise, and the fix for the weakest condition.</figcaption>
+</figure>
+<table>
+<caption>Table V<b>Robustness of the deployed model (544 px) on the 196 test photos: mAP@0.5 and recall at P &ge; 0.85</b></caption>
+<tr><th>Condition</th><th class="n">mAP@.5</th><th class="n">person</th><th class="n">helmet</th><th class="n">no_hel.</th><th class="n">vest</th><th class="n">no_vest</th></tr>
+ROBUST_ROWS
+</table>
+<figure>
+<img src="figures/fig_f_robust.png" alt="Recall per stress condition before and after the fix">
+<figcaption>Fig. 6. Person and no_helmet recall at P &ge; 0.85 under each condition (blue) and after its fix (orange).</figcaption>
+</figure>
+ROBUST_TEXT2
+
+<h2>VIII. Dashboard, Alert Log and Live Results</h2>
+DASH_TEXT
+<figure class="wide">
+<img src="figures/fig_f_app_video.png" style="width:82%" alt="Dashboard with a finished run">
+<figcaption>Fig. 7. Dashboard (Streamlit, <code>app.py</code>) after a live run on the scaffold clip. On the left are the
+inputs (detector, confidence, input size, alert time); next come the zone file and the clip, then the run statistics,
+the annotated video, the alert table and the face-blurred evidence snapshots.</figcaption>
+</figure>
+<table class="wide">
+<caption>Table VI<b>Live runs through the dashboard (deployed configuration, 544 px, faces blurred)</b></caption>
+<tr><th>Clip (Pexels)</th><th class="n">Size</th><th class="n">Seconds</th><th class="n">FPS</th><th class="n">Events / alerts</th><th>Alerts (worker, missing item, time)</th></tr>
+LIVE_ROWS
+</table>
+<figure class="wide">
+<img src="figures/fig_f_live_frames.jpg" alt="One annotated frame from each live run">
+<figcaption>Fig. 8. Frames of the annotated videos written by the three live runs (544 px). Labels show the track ID and the
+smoothed state, H = helmet and V = vest (o = ok, m = missing, u = unknown); red = violation with its timer, orange = danger
+zones, faces blurred. In (c) the high camera makes workers so small that few are detected at 544 px (compare Fig. 3, the same
+clip at 1280 px).</figcaption>
+</figure>
+
+DASH_TEXT2
+<figure class="wide">
+<img src="figures/fig_f_live_alerts.jpg" alt="The four evidence snapshots of the scaffold run">
+<figcaption>Fig. 9. The four evidence snapshots saved by the scaffold run, as stored (worker, zone, missing item and time
+burned in; faces blurred). Each flagged worker wears an orange vest.</figcaption>
+</figure>
+
+<div class="twofig wide">
+<figure><img src="figures/fig_f_app_alerts.png" alt="Alert table and snapshots"><figcaption>Fig. 10a. Alert table
+and evidence snapshots (worker ID, zone, missing item, time).</figcaption></figure>
+<figure><img src="figures/fig_f_app_image.png" alt="Image mode"><figcaption>Fig. 10b. Image mode on a local frame:
+boxes and the count for each class.</figcaption></figure>
+</div>
+<h3>Scaling (optional extension)</h3>
+SCALE_TEXT
+<table>
+<caption>Table VII<b>1, 2 and 4 streams at once (544 px, no video writing)</b></caption>
+<tr><th class="n">Streams</th><th class="n">FPS each</th><th class="n">FPS total</th><th class="n">Detect ms</th><th class="n">RAM MB</th><th class="n">CPU</th></tr>
+STREAM_ROWS
+</table>
+SCALE_TEXT2

@@ -1,0 +1,101 @@
+<h2>IX. Privacy and Responsible Use</h2>
+<ul>
+<li><b>Face blur.</b> Every stored snapshot blurs the top 25% of each person box and every helmet / no_helmet box (the
+head area). The dashboard also blurs the annotated video by default. No raw video is stored by the pipeline itself.</li>
+<li><b>Retention and access.</b> Alert records and snapshots are kept for 30 days and then deleted by
+<code>tools/purge_old_alerts.py</code>, which is scheduled daily (the setup guide gives the command). Only the site
+safety officer and the system maintainer may open the output folder. The dashboard listens on <code>localhost</code>
+only, and nothing is sent off the machine.</li>
+<li><b>Informing workers.</b> Before use, the site posts signs at each monitored zone and tells workers in the safety
+induction what is recorded, why, for how long and who sees it. The system is introduced through the site's normal
+workplace consultation process (for example with worker representatives); where local law requires consent or a data
+protection assessment, that is done first.</li>
+<li><b>Fairness.</b> We measured how performance changes with lighting (Section VII) and found one clothing-related
+failure: orange mesh vests under harness straps are read as no_vest (Section X). <i>Differences across skin tones were
+not measured</i>, because the test set has no such labels. A site should check this on its own footage before relying
+on the system.</li>
+<li><b>No punishment from alerts alone.</b> Alerts are prompts for a safety review, not evidence for discipline:
+<ul>
+<li>a person must look at the snapshot before acting;</li>
+<li>the alert log has no field for names;</li>
+<li>track IDs restart with every run, so they cannot identify a person across days;</li>
+<li>a false alert costs a short check, never a sanction.</li>
+</ul></li>
+</ul>
+
+<h2>X. Error Analysis</h2>
+<table class="errt">
+<caption>Table VIII<b>Failure cases, likely causes and fixes</b></caption>
+<tr><th>Failure (evidence)</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>1. Small, distant workers missed: 16 boxes in one street test photo; 14 person boxes at 640 px vs 36 at 1280 px on
+the high-view video</td><td>Too few pixels per person at 640 px</td><td>Larger input or tiling for high cameras; RT-DETR missed none in that photo</td></tr>
+<tr><td>2. Dense crowd seen from above: 11 boxes missed</td><td>Overlap; NMS removes neighbours</td><td>RT-DETR (no NMS); more top-down images</td></tr>
+<tr><td>3. Person cut by the image edge (legs only)</td><td>Truncation, box IoU &lt; 0.5</td><td>Train on truncated people; ignore border tracks in the logic</td></tr>
+<tr><td>4. Head cut by the top edge: no_helmet missed</td><td>Tiny, truncated head</td><td>State stays "unknown" (no false alert); aim cameras to show full bodies</td></tr>
+<tr><td>5. Orange mesh vests under harness straps read as no_vest: 3 false alerts with each detector on the scaffold clip</td><td>Training vests are mostly lime or yellow</td><td>Correct and add local frames; more vest colours; per-site fine-tuning</td></tr>
+<tr><td>6. ROBUST_ERR_ROW</td></tr>
+<tr><td>7. INT8 with ONNX Runtime: mAP@0.5 fell from 0.822 to 0.586</td><td>Static INT8 calibrated on 102 frames, with the QDQ format on all Conv layers</td><td>Use OpenVINO NNCF INT8, which lost only 0.002 mAP@0.5</td></tr>
+</table>
+<figure>
+<img src="figures/fig_failures.jpg" alt="Four test photos with missed boxes" style="width:86%">
+<figcaption>Fig. 11. YOLO11s failures on the test set (green = ground truth, red = prediction): (a) small, distant people;
+(b) a crowd seen from above; (c) a cut-off person; (d) a head at the image edge.</figcaption>
+</figure>
+
+<h2>XI. Targets, Limitations and Not Done</h2>
+<table>
+<caption>Table IX<b>Reference targets from the project guide</b></caption>
+<tr><th>Target</th><th>Result</th><th>Met?</th></tr>
+TARGET_ROWS
+</table>
+<p class="ni"><b>Not done:</b></p>
+<ul>
+<li><b>Tracking metrics.</b> MOTA, IDF1 and identity switches were not measured, because no clip has hand-labelled
+tracks. The scoring script <code>tools/eval_tracking.py</code> is ready.</li>
+<li><b>False alarms per hour.</b> This was not measured, because there is no labelled footage. Section VIII gives only
+the alerts we checked by eye, on 38 s of video, which is far too little for an hourly rate.</li>
+<li><b>Local labels.</b> The 102 local frames still need checking by a person.</li>
+<li><b>Recall.</b> The recall targets are not met by either detector.</li>
+<li><b>Other hardware.</b> The system was not tested on an edge board or a GPU laptop.</li>
+</ul>
+
+<h2>XII. Conclusion</h2>
+CONCLUSION_TEXT
+
+<div class="wide apxwrap">
+<h2>Appendix: Scripts and Result Files</h2>
+<p class="ni">Every number in this report comes from a file written by one of these scripts (Python 3.13, Ultralytics 8.4.243,
+on the laptop of Section V unless marked). The setup guide (<code>docs/SETUP_GUIDE.md</code>) gives the install steps.</p>
+<table class="apx">
+<caption>Table X<b>Scripts, what they produce, and where the results are</b></caption>
+<tr><th>Script</th><th>Produces</th><th>Result file(s)</th></tr>
+<tr><td><code>notebooks/d1_train_detectors.ipynb</code> (Colab T4)</td><td>Split v2, training of both detectors, Table II</td><td><code>docs/results/colab_d1_v2/</code></td></tr>
+<tr><td><code>run_video.py</code></td><td>Pipeline on a clip: alerts, snapshots, tracks, timings (Table IV)</td><td><code>outputs/&lt;run&gt;/run_summary.json</code>, <code>alerts.jsonl</code>, <code>tracks_mot.txt</code></td></tr>
+<tr><td><code>app.py</code></td><td>Dashboard and alert log (Section VIII)</td><td><code>outputs/app/&lt;run&gt;/</code></td></tr>
+<tr><td><code>tools/quantize_int8.py</code></td><td>ONNX Runtime INT8 model</td><td><code>models/yolo11s_v2_int8.onnx</code></td></tr>
+<tr><td>Ultralytics export (<code>format=openvino, int8=True</code>, calibration <code>configs/calib_local_frames.yaml</code>)</td><td>OpenVINO FP32 and INT8 models</td><td><code>models/yolo11s_v2*_openvino_model/</code></td></tr>
+<tr><td><code>tools/d2_speed.py</code></td><td>Detector speed, memory, CPU (Table III)</td><td><code>docs/results/d2/speed_r{1,2}_*.json</code></td></tr>
+<tr><td><code>tools/d2_eval.py</code></td><td>Accuracy (Table III) and stress tests (Table V)</td><td><code>accuracy_*.json</code>, <code>robust_deploy.json</code></td></tr>
+<tr><td><code>tools/d2_openvino_devices.py</code></td><td>OpenVINO CPU vs iGPU timing</td><td><code>openvino_devices.json</code></td></tr>
+<tr><td><code>tools/d2_streams.py</code></td><td>1, 2 and 4 streams (Table VII)</td><td><code>streams.json</code></td></tr>
+<tr><td><code>tools/live_app_runs.py</code>, <code>tools/screenshot_app.py</code></td><td>Live dashboard runs, Fig. 7 and 10</td><td><code>outputs/app/20261217_15*</code></td></tr>
+<tr><td><code>tools/eval_tracking.py</code></td><td>MOTA / IDF1 (ready, not run: no labelled tracks)</td><td>&ndash;</td></tr>
+<tr><td><code>tools/purge_old_alerts.py</code></td><td>30-day deletion of alert records</td><td>&ndash;</td></tr>
+<tr><td><code>tools/build_final_report.py</code>, <code>tools/print_final_report.ps1</code></td><td>This report: tables filled from the result files, then printed with Edge</td><td><code>docs/report/Final_Report.pdf</code></td></tr>
+</table>
+</div>
+
+<h2>References</h2><div class="refs">
+<p>[1] Roboflow Universe Projects, &ldquo;Construction Site Safety dataset,&rdquo; Roboflow Universe, CC BY 4.0.
+Kaggle mirror: snehilsanyal/construction-site-safety-image-dataset-roboflow.</p>
+<p>[2] A. Gupta, P. Doll&aacute;r and R. Girshick, &ldquo;LVIS: A dataset for large vocabulary instance segmentation,&rdquo;
+in <i>Proc. CVPR</i>, 2019.</p>
+<p>[3] Ultralytics, &ldquo;Ultralytics YOLO11 and RT-DETR,&rdquo; software, version 8.4.</p>
+<p>[4] Y. Zhao <i>et al.</i>, &ldquo;DETRs beat YOLOs on real-time object detection,&rdquo; in <i>Proc. CVPR</i>, 2024.</p>
+<p>[5] Y. Zhang <i>et al.</i>, &ldquo;ByteTrack: Multi-object tracking by associating every detection box,&rdquo; in
+<i>Proc. ECCV</i>, 2022.</p>
+<p>[6] Intel, &ldquo;OpenVINO toolkit&rdquo; (2026.5) and &ldquo;Neural Network Compression Framework (NNCF)&rdquo; (2.19), software.</p>
+<p>[7] Microsoft, &ldquo;ONNX Runtime,&rdquo; software, version 1.32.</p>
+<p>[8] K. Zuiderveld, &ldquo;Contrast limited adaptive histogram equalization,&rdquo; in <i>Graphics Gems IV</i>,
+Academic Press, 1994.</p>
+</div>

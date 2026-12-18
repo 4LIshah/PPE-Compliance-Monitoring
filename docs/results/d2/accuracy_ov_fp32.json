@@ -1,0 +1,29 @@
+{
+ "variant": "ov_fp32",
+ "weights": "yolo11s_v2_openvino_model",
+ "imgsz": 640,
+ "test_images": 196,
+ "mAP50": 0.8221,
+ "mAP50_95": 0.5015,
+ "recall_maxF1": {
+  "person": 0.7741,
+  "helmet": 0.836,
+  "no_helmet": 0.5998,
+  "vest": 0.8529,
+  "no_vest": 0.75
+ },
+ "recall_at_P085": {
+  "person": 0.8029,
+  "helmet": 0.8783,
+  "no_helmet": 0.6182,
+  "vest": 0.8922,
+  "no_vest": 0.7959
+ },
+ "gt_boxes": {
+  "person": 340,
+  "helmet": 189,
+  "no_helmet": 110,
+  "vest": 102,
+  "no_vest": 196
+ }
+}

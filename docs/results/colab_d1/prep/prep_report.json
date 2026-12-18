@@ -1,0 +1,150 @@
+{
+ "dataset": "snehilsanyal/construction-site-safety-image-dataset-roboflow",
+ "licence": "CC BY 4.0 (Roboflow Universe Projects, Construction Site Safety)",
+ "source_names": [
+  "Hardhat",
+  "Mask",
+  "NO-Hardhat",
+  "NO-Mask",
+  "NO-Safety Vest",
+  "Person",
+  "Safety Cone",
+  "Safety Vest",
+  "machinery",
+  "vehicle"
+ ],
+ "mapping": {
+  "person": "person",
+  "hardhat": "helmet",
+  "no-hardhat": "no_helmet",
+  "safety vest": "vest",
+  "no-safety vest": "no_vest"
+ },
+ "quality": {
+  "images_with_no_target_class": 122,
+  "tiny_boxes_dropped": 2,
+  "duplicate_boxes_dropped": 1,
+  "images_without_label_file": 24
+ },
+ "source_label_counts": {
+  "Hardhat": 3334,
+  "NO-Mask": 3250,
+  "NO-Safety Vest": 4158,
+  "Person": 9872,
+  "Safety Cone": 3502,
+  "vehicle": 1628,
+  "NO-Hardhat": 2427,
+  "Safety Vest": 3135,
+  "machinery": 5346,
+  "Mask": 1700
+ },
+ "images": 2801,
+ "originals": 700,
+ "groups": 695,
+ "largest_groups": [
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  7,
+  6,
+  6
+ ],
+ "near_duplicate_pairs": 5,
+ "split_seed": 8,
+ "split_max_class_deviation": 0.0081,
+ "splits": {
+  "train": {
+   "images": 1958,
+   "instances": {
+    "person": 6971,
+    "helmet": 2339,
+    "no_helmet": 1702,
+    "vest": 2201,
+    "no_vest": 2886
+   },
+   "images_with_class": {
+    "person": 1869,
+    "helmet": 972,
+    "no_helmet": 1004,
+    "vest": 952,
+    "no_vest": 1356
+   }
+  },
+  "val": {
+   "images": 421,
+   "instances": {
+    "person": 1452,
+    "helmet": 484,
+    "no_helmet": 358,
+    "vest": 445,
+    "no_vest": 651
+   },
+   "images_with_class": {
+    "person": 397,
+    "helmet": 201,
+    "no_helmet": 216,
+    "vest": 206,
+    "no_vest": 299
+   }
+  },
+  "test": {
+   "images": 422,
+   "instances": {
+    "person": 1448,
+    "helmet": 509,
+    "no_helmet": 367,
+    "vest": 489,
+    "no_vest": 621
+   },
+   "images_with_class": {
+    "person": 403,
+    "helmet": 212,
+    "no_helmet": 222,
+    "vest": 211,
+    "no_vest": 301
+   }
+  }
+ },
+ "original_roboflow_split_of_our_test": {
+  "test": 11,
+  "train": 385,
+  "valid": 26
+ },
+ "rfs": {
+  "image_freq_train": {
+   "person": 0.9545,
+   "helmet": 0.4964,
+   "no_helmet": 0.5128,
+   "vest": 0.4862,
+   "no_vest": 0.6925
+  },
+  "repeat_factor_per_class": {
+   "person": 1.0,
+   "helmet": 1.0,
+   "no_helmet": 1.0,
+   "vest": 1.0,
+   "no_vest": 1.0
+  },
+  "train_images_before": 1958,
+  "train_images_after": 1958,
+  "train_instances_after_rfs": {
+   "person": 6971,
+   "helmet": 2339,
+   "no_helmet": 1702,
+   "vest": 2201,
+   "no_vest": 2886
+  }
+ },
+ "env": {
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "ultralytics": "8.4.243",
+  "opencv": "4.14.0",
+  "numpy": "2.4.6",
+  "gpu": "Tesla T4"
+ }
+}
