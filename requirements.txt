@@ -12,7 +12,11 @@ psutil==5.9.5
 onnx==1.23.2
 onnxruntime==1.32.0
 onnxslim==0.1.100
-# web front end (app.py)
+# web app (python -m webapp): local server; these also come with Streamlit
+starlette==1.10.0
+uvicorn==0.58.0
+python-multipart==0.0.35
+# earlier Streamlit dashboard (app.py)
 streamlit==1.68.0
 pandas==3.1.2
 imageio-ffmpeg==0.6.0   # bundled ffmpeg: re-encodes the annotated video to H.264 so the browser can play it

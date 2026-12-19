@@ -1,0 +1,88 @@
+{
+ "video": "samples\\pexels_5434220_workers_walking.mp4",
+ "resolution": [
+  1920,
+  1080
+ ],
+ "video_fps": 23.976023976023978,
+ "frames": 419,
+ "video_seconds": 17.48,
+ "weights": "models\\yolo11s_v2_best.pt",
+ "device": "cpu",
+ "imgsz": 544,
+ "zones": [
+  "Z1_corridor"
+ ],
+ "end_to_end_fps": 9.2,
+ "latency_ms": {
+  "decode": {
+   "mean": 2.65,
+   "median": 2.24,
+   "p95": 3.42,
+   "max": 64.43
+  },
+  "detect": {
+   "mean": 104.29,
+   "median": 95.95,
+   "p95": 123.29,
+   "max": 337.17
+  },
+  "track_and_associate": {
+   "mean": 1.54,
+   "median": 1.36,
+   "p95": 1.76,
+   "max": 61.12
+  },
+  "violation_logic": {
+   "mean": 0.16,
+   "median": 0.08,
+   "p95": 0.12,
+   "max": 31.22
+  },
+  "draw_and_write": {
+   "mean": 0.03,
+   "median": 0.03,
+   "p95": 0.04,
+   "max": 0.43
+  },
+  "whole_frame": {
+   "mean": 108.69,
+   "median": 99.97,
+   "p95": 127.97,
+   "max": 436.2
+  }
+ },
+ "peak_memory_mb": 533.1,
+ "cpu_percent_of_all_cores": 64.6,
+ "alerts": 0,
+ "violation_events": 0,
+ "events_without_alert_(shorter_than_threshold)": 0,
+ "alerts_per_hour": 0.0,
+ "config": {
+  "imgsz": 544,
+  "person_conf": 0.1,
+  "ppe_conf": 0.25,
+  "track_conf": 0.25,
+  "min_containment": 0.5,
+  "head_band": [
+   0.0,
+   0.4
+  ],
+  "torso_band": [
+   0.1,
+   0.85
+  ],
+  "head_expand_top": 0.15,
+  "window": 15,
+  "min_known": 4,
+  "bad_ratio": 0.6,
+  "ok_ratio": 0.4,
+  "unknown_is_violation": false,
+  "alert_after_s": 3.0,
+  "grace_s": 1.0,
+  "track_lost_s": 2.0,
+  "lost_track_buffer": 50,
+  "match_thresh": 0.8,
+  "head_blur_frac": 0.25
+ }
+}

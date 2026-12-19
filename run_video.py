@@ -30,13 +30,18 @@ def peak_memory_mb():
 
 
 def run(video, weights, zones=None, out="outputs/run", imgsz=640, device="cpu", alert_after=3.0, max_seconds=None,
-        no_video=False, blur_video=False, ppe_conf=None, browser_video=False, progress=None):
+        no_video=False, blur_video=False, ppe_conf=None, browser_video=False, progress=None, on_frame=None,
+        should_stop=None):
     """Run the pipeline and write its outputs to `out`; returns the run summary dict.
     `browser_video=True` also converts annotated.mp4 to annotated_h264.mp4 (H.264, plays in a browser; needs imageio-ffmpeg).
-    `progress(frame_idx, n_frames, alerts)` is called every 10 frames if given."""
+    `progress(frame_idx, n_frames, alerts)` is called every 10 frames if given.
+    `on_frame(info, frame, heads)` is called after every frame (used by the web app for its live view): `info` holds the
+    frame index, time, per-step times in ms, the workers (box, zone, helmet / vest state, open violation timer) and
+    PPE boxes, plus the frame size, fps, frame count and zone polygons on the first frame; `frame` is the raw BGR frame.
+    `should_stop()` returning True ends the run early (the outputs written so far are kept)."""
     a = argparse.Namespace(video=str(video), weights=str(weights), zones=zones, out=str(out), imgsz=imgsz, device=device,
                            alert_after=alert_after, max_seconds=max_seconds, no_video=no_video, blur_video=blur_video)
-    summary = _run(a, ppe_conf, progress)
+    summary = _run(a, ppe_conf, progress, on_frame, should_stop)
     if browser_video and not no_video:
         to_h264(Path(out) / "annotated.mp4", Path(out) / "annotated_h264.mp4")
     return summary
@@ -67,7 +72,7 @@ def main():
     _run(a)
 
 
-def _run(a, ppe_conf=None, progress=None):
+def _run(a, ppe_conf=None, progress=None, on_frame=None, should_stop=None):
     out = Path(a.out)
     (out / "snapshots").mkdir(parents=True, exist_ok=True)
     src = int(a.video) if a.video.isdigit() else a.video
@@ -103,6 +108,8 @@ def _run(a, ppe_conf=None, progress=None):
         t = idx / fps
         if a.max_seconds is not None and t > a.max_seconds:
             break
+        if should_stop is not None and should_stop():
+            break
         workers, new, items, heads = mon.process(frame, t, idx)
         t2 = time.perf_counter()
         for wk in workers:
@@ -117,6 +124,8 @@ def _run(a, ppe_conf=None, progress=None):
             writer.write(mon.draw(frame, workers, items, t, len(alerts), blur=a.blur_video, heads=heads))
         t3 = time.perf_counter()
         decode_ms.append(1000 * (t1 - t0)); draw_ms.append(1000 * (t3 - t2)); frame_ms.append(1000 * (t3 - t0))
+        if on_frame is not None:
+            on_frame(_live_info(idx, t, mon, workers, items, new, t0, t1, t2, t3, W, H, fps, n_frames, zones), frame, heads)
         idx += 1
         if progress is not None and idx % 10 == 0:
             progress(idx, n_frames, len(alerts))
@@ -158,6 +167,27 @@ def _run(a, ppe_conf=None, progress=None):
     (out / "run_summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps({k: summary[k] for k in ("frames", "end_to_end_fps", "alerts", "violation_events", "peak_memory_mb")}, indent=1))
     return summary
+
+
+def _live_info(idx, t, mon, workers, items, new_alerts, t0, t1, t2, t3, W, H, fps, n_frames, zones):
+    """Plain-JSON description of one processed frame for a live view (see run(on_frame=...))."""
+    ws = []
+    for w in workers:
+        ev = mon.viol.events.get(w["id"])
+        ws.append({"id": w["id"], "box": [round(v, 1) for v in w["box"]], "zone": w["zone"], "helmet": w["helmet"],
+                   "vest": w["vest"], "violation_s": round(t - ev.start_t, 2) if ev is not None else None,
+                   "alerted": bool(ev.alerted) if ev is not None else False})
+    info = {"frame": idx, "t": round(t, 3),
+            "ms": {"decode": round(1000 * (t1 - t0), 2), "detect": round(mon.timing["detect"][-1], 2),
+                   "track": round(mon.timing["track_assoc"][-1], 2), "logic": round(mon.timing["logic"][-1], 2),
+                   "draw": round(1000 * (t3 - t2), 2), "total": round(1000 * (t3 - t0), 2)},
+            "workers": ws,
+            "items": [{"cls": int(c), "score": round(float(s), 3), "box": [round(float(v), 1) for v in b]} for c, s, b in items],
+            "new_alerts": [al.as_dict() for al in new_alerts]}
+    if idx == 0:
+        info.update(size=[W, H], fps=fps, n_frames=n_frames,
+                    zones=[{"id": z.id, "points": [[round(float(x), 1), round(float(y), 1)] for x, y in z.points]} for z in zones])
+    return info
 
 
 if __name__ == "__main__":

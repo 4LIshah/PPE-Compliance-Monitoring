@@ -33,20 +33,22 @@ A zone file is a small JSON file in `configs\`. Copy `configs\zones_pexels_74483
 
 ## 3. Run
 
-**Dashboard (recommended):**
+**Web app (recommended):**
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m webapp
 ```
 
-This opens http://localhost:8501. The page is only reachable from this laptop.
+This opens http://localhost:8000 in the browser. The page is only reachable from this laptop. Close the PowerShell
+window (or press Ctrl+C in it) to stop it. The earlier Streamlit dashboard still works:
+`.\.venv\Scripts\python.exe -m streamlit run app.py` (http://localhost:8501).
 
-1. Choose a video file or one of the samples, and the zone file.
+1. Choose one of the samples or drop in a video file, and the zone file ("Auto" picks the one made for a sample).
 2. Settings:
    - **Detector:** keep "YOLO11s" (the fast one).
    - **Input size:** keep 544 (the default). On the test laptop it was 1.3x faster than 640 and lost only 1.8 points of no_helmet recall (Final Report, Table III). Use 640 for small, distant workers; use 480 only if the laptop is too slow (it loses 7.3 points of no_helmet recall).
    - **Alert after:** 3 s by default.
-3. Press **Run**. You get the annotated video, the alert table, a face-blurred snapshot for each alert, and the speed.
+3. Press **Start monitoring**. You see the live picture with every worker's status and alert timer while it runs; at the end the run report shows the annotated video, the alert table, a face-blurred snapshot for each alert, and the speed.
 
 **Command line** (for a long recording, without the page):
 
@@ -59,7 +61,7 @@ This opens http://localhost:8501. The page is only reachable from this laptop.
 
 ## 4. Where results are stored
 
-Every run writes one folder: `outputs\app\<date_time_clip>\` from the dashboard, or the `--out` folder from the command line.
+Every run writes one folder: `outputs\app\<date_time_clip>\` from the web app or dashboard, or the `--out` folder from the command line.
 
 | File | Contents |
 |---|---|
